@@ -1,0 +1,1494 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShareEdu — لوحة المشرف التربوي</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    @view-transition { navigation: auto; }
+
+    :root {
+      --ocean-950: #071929;
+      --ocean-900: #0B253A;
+      --ocean-800: #113552;
+      --sky-500: #0EA5E9;
+      --sky-600: #0284C7;
+      --sky-400: #38BDF8;
+      --sky-soft: #E0F2FE;
+      --teal-600: #0D9488;
+      --teal-soft: #CCFBF1;
+      --gold-600: #D97706;
+      --gold-soft: #FEF3C7;
+      --emerald-600: #059669;
+      --emerald-soft: #ECFDF5;
+      --crimson-600: #DC2626;
+      --crimson-soft: #FEF2F2;
+      --violet-600: #7C3AED;
+      --violet-soft: #F3E8FF;
+      --bg: #F1F6FB;
+      --card: #FFFFFF;
+      --muted: #F1F5F9;
+      --ink: #0F172A;
+      --ink-2: #334155;
+      --ink-3: #64748B;
+      --border: #E2E8F0;
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 20px;
+      --shadow-xs: 0 1px 2px rgba(11, 37, 58, 0.04);
+      --shadow-sm: 0 4px 16px rgba(11, 37, 58, 0.055);
+      --shadow-md: 0 14px 32px rgba(11, 37, 58, 0.10);
+      --shadow-lg: 0 24px 52px rgba(11, 37, 58, 0.16);
+      --sidebar-w: 266px;
+      --sidebar-w-collapsed: 82px;
+      --transition: 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif;
+      background:
+        radial-gradient(620px circle at 96% 8%, rgba(56, 189, 248, 0.16), transparent 55%),
+        radial-gradient(540px circle at 88% 68%, rgba(45, 212, 191, 0.12), transparent 55%),
+        radial-gradient(600px circle at 10% 4%, rgba(14, 165, 233, 0.09), transparent 50%),
+        var(--bg);
+      background-attachment: fixed;
+      color: var(--ink);
+      font-size: 15px;
+      line-height: 1.6;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    button, input, select { font-family: inherit; }
+    button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 2px solid var(--sky-500);
+      outline-offset: 2px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+    }
+
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); }
+      70% { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+    @keyframes chevronFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(3px); }
+    }
+
+    /* App Layout */
+    .app-shell { display: flex; min-height: 100vh; align-items: flex-start; }
+
+    /* Apple Liquid Glass Floating Sidebar */
+    .sidebar {
+      width: var(--sidebar-w);
+      flex-shrink: 0;
+      margin: 14px 14px 14px 0;
+      height: calc(100vh - 28px);
+      position: sticky;
+      top: 14px;
+      z-index: 45;
+      border-radius: 24px;
+      background: linear-gradient(165deg, rgba(255, 255, 255, 0.78) 0%, rgba(240, 249, 255, 0.64) 54%, rgba(224, 242, 254, 0.56) 100%);
+      backdrop-filter: blur(28px) saturate(195%);
+      -webkit-backdrop-filter: blur(28px) saturate(195%);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow:
+        0 20px 48px rgba(11, 37, 58, 0.085),
+        0 4px 14px rgba(14, 165, 233, 0.06),
+        inset 0 1px 0 rgba(255, 255, 255, 0.98),
+        inset 0 -1px 0 rgba(186, 230, 253, 0.5);
+      color: var(--ocean-900);
+      padding: 18px 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      transition: width 280ms cubic-bezier(0.22, 1, 0.36, 1), padding 280ms cubic-bezier(0.22, 1, 0.36, 1);
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+    @media (prefers-reduced-transparency: reduce) {
+      .sidebar { background: #F8FBFF; backdrop-filter: none; -webkit-backdrop-filter: none; border-color: var(--border); }
+    }
+    .sidebar.collapsed { width: var(--sidebar-w-collapsed); padding: 18px 11px 14px; }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 4px 6px 16px;
+      margin-bottom: 6px;
+      border-bottom: 1px solid rgba(14, 165, 233, 0.13);
+      overflow: hidden;
+    }
+    .brand-mark {
+      width: 42px; height: 42px; border-radius: 13px; flex-shrink: 0;
+      background: linear-gradient(145deg, #0EA5E9 0%, #0284C7 55%, #0B253A 100%);
+      color: #FFFFFF;
+      display: inline-flex; align-items: center; justify-content: center;
+      box-shadow: 0 8px 18px rgba(2, 132, 199, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+    .brand-text strong { display: block; font-size: 18px; color: var(--ocean-900); letter-spacing: -0.01em; line-height: 1.2; font-weight: 700; }
+    .brand-text span { display: block; font-size: 12px; color: var(--sky-600); font-weight: 600; margin-top: 1px; }
+
+    .nav-section-label {
+      font-size: 11.5px; font-weight: 700; color: var(--ink-3);
+      padding: 6px 10px 4px; white-space: nowrap; overflow: hidden; letter-spacing: 0.01em;
+    }
+    .sidebar.collapsed .brand-text,
+    .sidebar.collapsed .nav-section-label,
+    .sidebar.collapsed .nav-text,
+    .sidebar.collapsed .nav-end,
+    .sidebar.collapsed .dock-text { display: none; }
+    .sidebar.collapsed .sidebar-brand { justify-content: center; padding-inline: 0; }
+
+    .nav-item {
+      width: 100%; min-height: 46px; padding: 7px 9px; border-radius: 14px;
+      border: 1px solid transparent; background: transparent; color: var(--ink-2);
+      font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: space-between;
+      cursor: pointer; transition: all var(--transition); text-align: right; position: relative;
+    }
+    .sidebar.collapsed .nav-item { justify-content: center; padding: 7px; }
+    .nav-item:hover {
+      background: rgba(255, 255, 255, 0.65);
+      border-color: rgba(255, 255, 255, 0.85);
+      color: var(--ocean-900);
+      transform: translateX(-2px);
+      box-shadow: 0 4px 12px rgba(11, 37, 58, 0.04);
+    }
+    .nav-item.active {
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--ocean-900);
+      font-weight: 700;
+      border-color: rgba(186, 230, 253, 0.95);
+      box-shadow: 0 8px 20px rgba(2, 132, 199, 0.12), inset 0 1px 0 #FFFFFF;
+    }
+    .nav-item.active::before {
+      content: ''; position: absolute; right: 3px; top: 10px; bottom: 10px; width: 3.5px;
+      border-radius: 4px; background: linear-gradient(180deg, var(--sky-400), var(--sky-600));
+    }
+    .nav-start { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .nav-squircle {
+      width: 32px; height: 32px; border-radius: 9px; flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(226, 232, 240, 0.85);
+      color: var(--sky-600);
+      box-shadow: 0 2px 6px rgba(11, 37, 58, 0.05);
+      transition: all var(--transition);
+    }
+    .nav-squircle.sq-sky { background: linear-gradient(145deg, #E0F2FE, #BAE6FD); color: #0284C7; border-color: #BAE6FD; }
+    .nav-squircle.sq-teal { background: linear-gradient(145deg, #CCFBF1, #99F6E4); color: #0D9488; border-color: #99F6E4; }
+    .nav-squircle.sq-amber { background: linear-gradient(145deg, #FEF3C7, #FDE68A); color: #D97706; border-color: #FDE68A; }
+    .nav-squircle.sq-violet { background: linear-gradient(145deg, #F3E8FF, #E9D5FF); color: #7C3AED; border-color: #E9D5FF; }
+    .nav-squircle.sq-emerald { background: linear-gradient(145deg, #ECFDF5, #A7F3D0); color: #059669; border-color: #A7F3D0; }
+    .nav-squircle.sq-slate { background: linear-gradient(145deg, #F1F5F9, #E2E8F0); color: #334155; border-color: #CBD5E1; }
+    .nav-item.active .nav-squircle {
+      background: linear-gradient(135deg, #0EA5E9 0%, #0284C7 100%);
+      color: #FFFFFF; border-color: transparent;
+      box-shadow: 0 4px 12px rgba(14, 165, 233, 0.32);
+    }
+    .nav-end { display: flex; align-items: center; gap: 6px; }
+    .nav-badge {
+      padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      background: rgba(15, 23, 42, 0.07); color: var(--ocean-900); font-variant-numeric: tabular-nums;
+    }
+    .nav-badge.warn { background: #FEF3C7; color: #B45309; border: 1px solid #FDE68A; }
+
+    .sidebar-spacer { flex: 1; min-height: 12px; }
+    .sidebar-dock {
+      margin-top: 8px;
+      padding: 10px 11px;
+      border-radius: 15px;
+      background: rgba(255, 255, 255, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.88);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 12.5px; font-weight: 600; color: var(--ink-2);
+    }
+    .sidebar.collapsed .sidebar-dock { justify-content: center; padding: 10px 6px; }
+    .dock-online { display: inline-flex; align-items: center; gap: 8px; }
+    .dock-collapse-btn {
+      width: 30px; height: 30px; border-radius: 9px; border: 1px solid rgba(203, 213, 225, 0.75);
+      background: rgba(255, 255, 255, 0.9); color: var(--ocean-900);
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+      transition: all var(--transition);
+    }
+    .dock-collapse-btn:hover { background: var(--sky-soft); color: var(--sky-600); border-color: #BAE6FD; }
+    .sidebar.collapsed .dock-collapse-btn svg { transform: rotate(180deg); }
+
+    /* Right Workspace Column */
+    .workspace-wrap { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+
+    /* Frosted Glass Topbar */
+    .topbar {
+      position: sticky; top: 14px; z-index: 35; height: 64px;
+      margin: 14px 20px 0;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 8px 24px rgba(11, 37, 58, 0.055), inset 0 1px 0 #FFFFFF;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 20px;
+    }
+    .topbar-start { display: flex; align-items: center; gap: 12px; flex: 1; }
+    .sidebar-toggle {
+      width: 40px; height: 40px; border-radius: 11px; border: 1px solid var(--border);
+      background: var(--card); color: var(--ink-2);
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+      transition: all var(--transition);
+    }
+    .sidebar-toggle:hover { background: var(--sky-soft); color: var(--sky-600); border-color: #BAE6FD; }
+
+    .topbar-search { flex: 1; max-width: 420px; position: relative; }
+    .topbar-search input {
+      width: 100%; height: 40px; padding: 0 40px 0 14px; border-radius: 11px;
+      border: 1px solid var(--border); background: rgba(248, 250, 252, 0.9); color: var(--ink); font-size: 14px;
+      transition: all var(--transition);
+    }
+    .topbar-search input:focus { background: var(--card); border-color: var(--sky-500); box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.14); }
+    .topbar-search .search-icon { position: absolute; right: 13px; top: 50%; transform: translateY(-50%); color: var(--ink-3); pointer-events: none; }
+
+    .topbar-end { display: flex; align-items: center; gap: 10px; position: relative; }
+    .notif-pill {
+      height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--card); color: var(--ink-2); font-size: 13.5px; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 8px; cursor: pointer; transition: all var(--transition);
+    }
+    .notif-pill[aria-pressed="true"] { background: var(--emerald-soft); border-color: #A7F3D0; color: var(--emerald-600); }
+    .notif-dot { width: 8px; height: 8px; border-radius: 50%; background: #94A3B8; }
+    .notif-pill[aria-pressed="true"] .notif-dot { background: var(--emerald-600); animation: pulseRing 2.2s infinite; }
+
+    .icon-action {
+      width: 40px; height: 40px; border-radius: 11px; border: 1px solid var(--border);
+      background: var(--card); color: var(--ink-2); display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; position: relative; transition: all var(--transition);
+    }
+    .icon-action:hover { background: var(--sky-soft); color: var(--sky-600); border-color: #BAE6FD; }
+    .icon-badge { position: absolute; top: 8px; left: 8px; width: 7.5px; height: 7.5px; border-radius: 50%; background: var(--crimson-600); border: 1.5px solid #fff; }
+
+    .profile-trigger {
+      height: 42px; padding: 4px 7px 4px 13px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--card); display: inline-flex; align-items: center; gap: 9px; cursor: pointer;
+      transition: all var(--transition);
+    }
+    .profile-trigger:hover { border-color: #BAE6FD; background: #F8FAFC; }
+    .profile-avatar {
+      width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, var(--ocean-900), var(--sky-600));
+      color: #fff; font-weight: 700; font-size: 13.5px; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .profile-meta { text-align: right; line-height: 1.25; }
+    .profile-meta strong { display: block; font-size: 13.5px; color: var(--ink); }
+    .profile-meta span { display: block; font-size: 11.5px; color: var(--sky-600); font-weight: 600; }
+
+    .profile-dropdown {
+      position: absolute; top: 52px; left: 0; width: 245px; background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(18px); border: 1px solid var(--border); border-radius: var(--radius-md); box-shadow: var(--shadow-md);
+      padding: 8px; display: none; z-index: 60;
+    }
+    .profile-dropdown.open { display: block; }
+    .dropdown-item {
+      width: 100%; padding: 10px 12px; border: none; background: transparent; border-radius: var(--radius-sm);
+      color: var(--ink); font-size: 14px; font-weight: 500;
+      display: flex; align-items: center; gap: 10px; cursor: pointer; text-align: right; transition: background var(--transition);
+    }
+    .dropdown-item:hover { background: var(--muted); }
+    .dropdown-item.accent { color: var(--sky-600); font-weight: 600; }
+    .dropdown-divider { height: 1px; background: var(--border); margin: 5px 0; }
+    .dropdown-item.danger { color: var(--crimson-600); font-weight: 600; }
+    .dropdown-item.danger:hover { background: var(--crimson-soft); }
+
+    /* Main Content */
+    .main {
+      flex: 1; padding: 18px 20px 32px; max-width: 1440px; margin: 0 auto; width: 100%;
+      display: flex; flex-direction: column; gap: 22px;
+    }
+
+    /* Luminous Welcome Strip */
+    .hero-strip {
+      background: linear-gradient(125deg, #FFFFFF 0%, #F0F9FF 65%, #E0F2FE 100%);
+      border: 1px solid #BAE6FD;
+      border-radius: var(--radius-lg);
+      padding: 22px 26px;
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 18px;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-info h1 { font-size: 21px; font-weight: 700; color: var(--ocean-900); margin-bottom: 5px; line-height: 1.3; }
+    .hero-info p { font-size: 14px; color: var(--ink-2); display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+    .role-badge {
+      display: inline-flex; align-items: center; padding: 3px 12px; border-radius: 999px;
+      background: var(--ocean-900); color: #7DD3FC; font-size: 12.5px; font-weight: 600;
+    }
+
+    .kpi-strip {
+      display: flex; align-items: stretch; background: rgba(255, 255, 255, 0.94);
+      border: 1px solid #BAE6FD; border-radius: var(--radius-md); overflow: hidden;
+      box-shadow: var(--shadow-xs);
+    }
+    .kpi-chip { padding: 11px 22px; min-width: 144px; border-left: 1px solid #E2E8F0; }
+    .kpi-chip:last-child { border-left: none; }
+    .kpi-chip .kpi-label { font-size: 12.5px; color: var(--ink-2); font-weight: 600; }
+    .kpi-chip .kpi-val { font-size: 24px; font-weight: 700; color: var(--ocean-900); font-variant-numeric: tabular-nums; line-height: 1.25; margin-top: 2px; }
+    .kpi-chip.good .kpi-val { color: var(--emerald-600); }
+    .kpi-chip.warn .kpi-val { color: var(--gold-600); }
+
+    /* Section Headers */
+    .section-title { font-size: 16.5px; font-weight: 700; color: var(--ocean-900); margin-bottom: 13px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+    .section-subtitle { font-size: 13px; font-weight: 500; color: var(--ink-3); }
+
+    /* Progressive Disclosure Bento Grid (3 Primary -> Expandable to 3x3 = 9 Equal Cards) */
+    .bento-actions {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-auto-rows: 1fr;
+      gap: 16px;
+    }
+    .bento-card {
+      --mx: 50%; --my: 50%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px 22px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 15px;
+      min-height: 152px;
+      height: 100%;
+      cursor: pointer; text-align: right;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      overflow: hidden;
+      transition: border-color var(--transition), box-shadow var(--transition), transform var(--transition);
+    }
+    .bento-card::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(260px circle at var(--mx) var(--my), rgba(14, 165, 233, 0.12), transparent 70%);
+      opacity: 0;
+      transition: opacity 220ms ease;
+      pointer-events: none;
+    }
+    .bento-card:hover::after { opacity: 1; }
+    .bento-card:hover { border-color: #7DD3FC; box-shadow: var(--shadow-md); }
+
+    .bento-card.featured {
+      background: linear-gradient(135deg, var(--ocean-900) 0%, #0E4D6E 100%);
+      border-color: var(--ocean-800);
+      color: #FFFFFF;
+    }
+    .bento-card.featured::after {
+      background: radial-gradient(280px circle at var(--mx) var(--my), rgba(56, 189, 248, 0.24), transparent 70%);
+    }
+    .bento-card.featured .bento-title { color: #FFFFFF; }
+    .bento-card.featured .bento-meta { color: #CBEAFE; }
+    .bento-card.featured .bento-icon { background: rgba(56, 189, 248, 0.2); color: #7DD3FC; border-color: rgba(125, 211, 252, 0.3); }
+
+    .bento-top { display: flex; align-items: center; justify-content: space-between; width: 100%; gap: 10px; position: relative; z-index: 2; }
+    .bento-body { position: relative; z-index: 2; width: 100%; }
+    .bento-icon {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: var(--sky-soft); border: 1px solid #BAE6FD; color: var(--sky-600);
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .bento-badge {
+      padding: 3px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+      font-variant-numeric: tabular-nums; background: var(--gold-soft); color: #B45309;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .bento-badge.good { background: var(--emerald-soft); color: var(--emerald-600); }
+    .bento-badge.neutral { background: var(--muted); color: var(--ink-2); }
+    .bento-badge.crimson { background: var(--crimson-soft); color: var(--crimson-600); border: 1px solid #FECACA; }
+    .bento-badge.violet { background: var(--violet-soft); color: var(--violet-600); }
+    .bento-title { font-size: 16px; font-weight: 700; color: var(--ink); line-height: 1.4; }
+    .bento-meta { font-size: 13px; color: var(--ink-2); margin-top: 4px; line-height: 1.5; }
+    .mini-progress { margin-top: 10px; height: 7px; border-radius: 999px; background: var(--muted); overflow: hidden; }
+    .mini-progress-bar { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #059669, #10B981); width: 82%; }
+
+    .inline-switch {
+      display: inline-flex; padding: 3px; border-radius: 9px; background: var(--muted);
+      border: 1px solid var(--border); gap: 2px;
+    }
+    .inline-switch-btn {
+      border: none; background: transparent; color: var(--ink-2);
+      font-size: 12px; font-weight: 600; padding: 4px 11px; border-radius: 7px; cursor: pointer;
+      transition: all var(--transition);
+    }
+    .inline-switch-btn.active { background: var(--card); color: var(--sky-600); box-shadow: var(--shadow-xs); font-weight: 700; }
+
+    /* Expandable Extra 6 Cards Wrapper (Smooth CSS Grid Row 0fr -> 1fr + GSAP Card Stagger) */
+    .bento-extra-collapse {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      margin-top: 0;
+      transition: grid-template-rows 380ms cubic-bezier(0.22, 1, 0.36, 1), opacity 280ms ease, margin-top 380ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .bento-extra-collapse.expanded {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      margin-top: 16px;
+    }
+    .bento-extra-inner { overflow: hidden; padding: 2px; margin: -2px; }
+
+    /* Interactive Animated Expand/Collapse Arrow Bar */
+    .bento-expander-bar {
+      display: flex; align-items: center; gap: 14px; margin-top: 14px;
+    }
+    .bento-expander-line {
+      flex: 1; height: 1px;
+      background: linear-gradient(90deg, transparent 0%, #CBD5E1 50%, transparent 100%);
+    }
+    .bento-expander-btn {
+      height: 40px; padding: 0 18px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(14px);
+      border: 1px solid #BAE6FD;
+      color: var(--ocean-900);
+      font-size: 13.5px; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 10px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.10), inset 0 1px 0 #FFFFFF;
+      transition: all var(--transition);
+    }
+    .bento-expander-btn:hover {
+      background: var(--ocean-900); color: #FFFFFF; border-color: var(--ocean-900);
+      box-shadow: 0 8px 22px rgba(11, 37, 58, 0.20);
+      transform: translateY(-1px);
+    }
+    .bento-expander-count {
+      padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      background: var(--sky-soft); color: var(--sky-600); transition: all var(--transition);
+    }
+    .bento-expander-btn:hover .bento-expander-count { background: rgba(56, 189, 248, 0.22); color: #7DD3FC; }
+    .bento-chevron-wrap {
+      width: 24px; height: 24px; border-radius: 50%;
+      background: rgba(14, 165, 233, 0.12); color: var(--sky-600);
+      display: inline-flex; align-items: center; justify-content: center;
+      transition: transform 360ms cubic-bezier(0.34, 1.56, 0.64, 1), background var(--transition), color var(--transition);
+    }
+    .bento-expander-btn:not(.expanded) .bento-chevron-wrap svg { animation: chevronFloat 2s ease-in-out infinite; }
+    .bento-expander-btn:hover .bento-chevron-wrap { background: rgba(255, 255, 255, 0.18); color: #7DD3FC; }
+    .bento-expander-btn.expanded .bento-chevron-wrap { transform: rotate(180deg); }
+
+    /* Balanced 2-Column Daily Operations Strip (Zero Dead Whitespace) */
+    .ops-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      align-items: stretch;
+    }
+    .ops-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm); padding: 20px 22px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+    }
+    .ops-card-head {
+      font-size: 15.5px; font-weight: 700; color: var(--ocean-900);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .urgent-badge { background: var(--gold-soft); color: #B45309; padding: 3px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .live-badge { background: var(--emerald-soft); color: var(--emerald-600); padding: 3px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .quick-list { display: flex; flex-direction: column; gap: 10px; flex: 1; justify-content: space-between; }
+    .task-card {
+      width: 100%; min-height: 58px; padding: 12px 15px; border-radius: 12px; border: 1px solid var(--border);
+      background: #F8FAFC; text-align: right; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      transition: all var(--transition);
+    }
+    .task-card:hover { border-color: #7DD3FC; background: var(--sky-soft); transform: translateX(-2px); }
+    .task-card.urgent { border-right: 4px solid var(--gold-600); }
+    .task-title { font-size: 14px; font-weight: 700; color: var(--ink); }
+    .task-sub { font-size: 12.5px; color: var(--ink-2); margin-top: 2px; }
+    .task-pill { font-size: 12px; font-weight: 700; color: var(--sky-600); background: var(--card); border: 1px solid #BAE6FD; padding: 3px 11px; border-radius: 999px; flex-shrink: 0; }
+
+    .quick-item {
+      width: 100%; min-height: 58px; padding: 12px 15px; border-radius: 12px;
+      border: 1px solid var(--border); background: #F8FAFC; color: var(--ink);
+      font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: space-between;
+      cursor: pointer; transition: all var(--transition);
+    }
+    .quick-item:hover { background: var(--sky-soft); border-color: #7DD3FC; color: var(--ocean-900); transform: translateX(-2px); }
+    .quick-start { display: flex; align-items: center; gap: 12px; }
+    .quick-icon {
+      width: 36px; height: 36px; border-radius: 10px; background: var(--card); border: 1px solid var(--border);
+      color: var(--sky-600); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .quick-sub { display: block; font-size: 12px; font-weight: 500; color: var(--ink-3); }
+    .status-dot { width: 8.5px; height: 8.5px; border-radius: 50%; background: var(--emerald-600); animation: pulseRing 2.5s infinite; flex-shrink: 0; }
+
+    /* Data Cards */
+    .data-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); overflow: hidden; }
+    .data-card-header {
+      padding: 16px 22px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    }
+    .data-card-title { font-size: 16px; font-weight: 700; color: var(--ocean-900); display: flex; align-items: center; gap: 9px; }
+    .table-tools { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+    .mini-input {
+      height: 38px; padding: 0 13px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: #F8FAFC; color: var(--ink); font-size: 13.5px; min-width: 185px;
+    }
+    .mini-select {
+      height: 38px; padding: 0 11px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: #F8FAFC; color: var(--ink); font-size: 13.5px; cursor: pointer;
+    }
+    /* Unified Split Performance Hub (Table + Chart Side-by-Side) */
+    .perf-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.32fr) minmax(360px, 0.88fr);
+      align-items: stretch;
+    }
+    .perf-table-pane { border-left: 1px solid var(--border); min-width: 0; }
+    .perf-chart-pane {
+      background: linear-gradient(180deg, #FAFDFE 0%, #F4F9FD 100%);
+      padding: 16px 18px 12px;
+      display: flex; flex-direction: column; justify-content: space-between; min-width: 0;
+    }
+    .chart-pane-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+    .chart-pane-title { font-size: 14.5px; font-weight: 700; color: var(--ocean-900); }
+    .table-wrap { overflow-x: auto; }
+    .perf-table { width: 100%; border-collapse: collapse; min-width: 560px; }
+    .perf-table th {
+      background: #F8FAFC; color: var(--ink-2); font-size: 12.5px; font-weight: 700;
+      text-align: right; padding: 12px 14px; border-bottom: 1px solid var(--border);
+    }
+    .perf-table td { padding: 11px 14px; border-bottom: 1px solid #F1F5F9; font-size: 14px; vertical-align: middle; }
+    .perf-table tbody tr { cursor: pointer; transition: background var(--transition); }
+    .perf-table tbody tr:hover { background: #F8FAFC; }
+    .perf-table tbody tr.selected { background: var(--sky-soft); }
+    .perf-table tbody tr:last-child td { border-bottom: none; }
+    .teacher-cell { display: flex; align-items: center; gap: 10px; font-weight: 600; color: var(--ink); }
+    .teacher-initial {
+      width: 32px; height: 32px; border-radius: 9px; background: var(--sky-soft); color: var(--sky-600);
+      font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .meter-wrap { display: flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; }
+    .meter-track { flex: 1; height: 7.5px; border-radius: 999px; background: var(--muted); overflow: hidden; min-width: 56px; }
+    .meter-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #0284C7, #38BDF8); }
+    .meter-fill.teal { background: linear-gradient(90deg, #0D9488, #2DD4BF); }
+    .meter-val { font-weight: 700; font-size: 13px; color: var(--ink); min-width: 38px; text-align: left; }
+    .status-pill { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+    .status-pill.excellent { background: var(--emerald-soft); color: var(--emerald-600); }
+    .status-pill.good { background: var(--sky-soft); color: var(--sky-600); }
+    .status-pill.needs { background: var(--gold-soft); color: #B45309; }
+    .row-action-btn {
+      height: 32px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--card); color: var(--sky-600); font-size: 12.5px; font-weight: 600;
+      cursor: pointer; transition: all var(--transition); display: inline-flex; align-items: center; gap: 5px;
+    }
+    .row-action-btn:hover { background: var(--ocean-900); color: #FFFFFF; border-color: var(--ocean-900); }
+
+    .segmented { display: inline-flex; padding: 3px; border-radius: 10px; background: var(--muted); border: 1px solid var(--border); gap: 2px; }
+    .seg-btn {
+      padding: 5px 13px; border: none; border-radius: 7px; background: transparent; color: var(--ink-2);
+      font-size: 12.5px; font-weight: 600; cursor: pointer; transition: all var(--transition);
+    }
+    .seg-btn.active { background: var(--card); color: var(--sky-600); box-shadow: var(--shadow-xs); font-weight: 700; }
+    .chart-box { flex: 1; min-height: 375px; display: flex; align-items: center; }
+    .chart-box > div { width: 100%; }
+    .empty-state { text-align: center; padding: 26px; color: var(--ink-3); font-size: 14px; }
+
+    /* Footer */
+    .workspace-footer {
+      margin-top: 4px; padding: 14px 20px; background: rgba(255, 255, 255, 0.85); border: 1px solid var(--border);
+      border-radius: var(--radius-md); display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 12px; font-size: 13px; color: var(--ink-2);
+    }
+    .footer-links { display: flex; align-items: center; gap: 8px; }
+    .footer-pill {
+      padding: 6px 14px; border-radius: 9px; border: 1px solid var(--border); background: #F8FAFC;
+      color: var(--ink-2); font-size: 13px; font-weight: 600; cursor: pointer; transition: all var(--transition);
+    }
+    .footer-pill:hover { border-color: #7DD3FC; background: var(--sky-soft); color: var(--ocean-900); }
+
+    /* Slide-Over Drawer (Supports Teacher Preview & Supervisor Tool Quick Hubs) */
+    .drawer-backdrop { position: fixed; inset: 0; background: rgba(7, 25, 41, 0.42); backdrop-filter: blur(3px); z-index: 90; opacity: 0; pointer-events: none; transition: opacity 220ms ease; }
+    .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+    .drawer { position: fixed; top: 0; bottom: 0; left: 0; width: 430px; max-width: 92vw; background: var(--card); border-right: 1px solid var(--border); box-shadow: var(--shadow-lg); z-index: 100; transform: translateX(-100%); transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1); display: flex; flex-direction: column; }
+    .drawer.open { transform: translateX(0); }
+    .drawer-header { padding: 18px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #F8FAFC; }
+    .drawer-title { display: flex; align-items: center; gap: 12px; }
+    .drawer-avatar { width: 44px; height: 44px; border-radius: 13px; background: var(--ocean-900); color: #7DD3FC; font-weight: 700; font-size: 17px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .drawer-close { width: 36px; height: 36px; border-radius: 9px; border: 1px solid var(--border); background: var(--card); color: var(--ink-2); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+    .drawer-close:hover { background: var(--muted); color: var(--ink); }
+    .drawer-body { padding: 20px; flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 15px; }
+    .drawer-scores { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+    .drawer-score-box { padding: 13px 15px; border-radius: 13px; border: 1px solid var(--border); background: #F8FAFC; }
+    .drawer-score-box .lbl { font-size: 12.5px; color: var(--ink-2); font-weight: 600; }
+    .drawer-score-box .val { font-size: 23px; font-weight: 700; color: var(--ocean-900); margin: 2px 0 6px; font-variant-numeric: tabular-nums; }
+    .drawer-checks { display: flex; flex-direction: column; gap: 10px; }
+    .check-row { padding: 13px 15px; border-radius: 13px; border: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #FFFFFF; }
+    .check-row strong { font-size: 14px; color: var(--ink); display: block; }
+    .check-row span.sub { font-size: 12.5px; color: var(--ink-3); display: block; margin-top: 2px; }
+    .mini-approve-btn {
+      height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid #A7F3D0;
+      background: var(--emerald-soft); color: var(--emerald-600); font-size: 12.5px; font-weight: 700;
+      cursor: pointer; transition: all var(--transition); flex-shrink: 0;
+    }
+    .mini-approve-btn:hover { background: var(--emerald-600); color: #FFFFFF; }
+    .mini-approve-btn.done { background: var(--muted); border-color: var(--border); color: var(--ink-3); cursor: default; }
+    .drawer-footer { padding: 15px 20px; border-top: 1px solid var(--border); display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn-primary { height: 42px; border-radius: 11px; border: none; background: linear-gradient(135deg, var(--ocean-900), var(--sky-600)); color: #fff; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+    .btn-secondary { height: 42px; border-radius: 11px; border: 1px solid var(--border); background: var(--card); color: var(--ink); font-size: 13.5px; font-weight: 600; cursor: pointer; }
+
+    .toast { position: fixed; bottom: 22px; right: 22px; background: var(--ocean-900); color: #FFFFFF; padding: 12px 18px; border-radius: 11px; font-size: 13.5px; font-weight: 600; box-shadow: var(--shadow-md); opacity: 0; transform: translateY(10px); pointer-events: none; transition: all 220ms ease; z-index: 120; border: 1px solid rgba(56, 189, 248, 0.3); }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .sidebar-backdrop { display: none; position: fixed; inset: 0; background: rgba(7, 25, 41, 0.38); backdrop-filter: blur(3px); z-index: 44; }
+    .sidebar-backdrop.open { display: block; }
+
+    @media (max-width: 1200px) {
+      .bento-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .ops-row { grid-template-columns: 1fr; }
+      .perf-split { grid-template-columns: 1fr; }
+      .perf-table-pane { border-left: none; border-bottom: 1px solid var(--border); }
+    }
+    @media (max-width: 860px) {
+      .topbar { margin: 10px 12px 0; top: 10px; padding: 0 14px; }
+      .topbar-search { display: none; }
+      .sidebar {
+        position: fixed; right: 10px; top: 10px; bottom: 10px; margin: 0;
+        height: calc(100vh - 20px);
+        background: rgba(255, 255, 255, 0.90);
+        transform: translateX(0);
+        transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .sidebar.collapsed { transform: translateX(calc(100% + 24px)); width: var(--sidebar-w); }
+      .main { padding: 14px 12px 26px; }
+    }
+    @media (max-width: 560px) {
+      .bento-actions { grid-template-columns: 1fr; }
+      .profile-meta { display: none; }
+      .notif-pill span:last-child { display: none; }
+      .kpi-strip { width: 100%; flex-wrap: wrap; }
+      .kpi-chip { flex: 1; min-width: 112px; padding: 10px 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+  <div class="app-shell">
+    <!-- Apple Liquid Glass Floating Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="القائمة الرئيسية">
+      <div class="sidebar-brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+        </span>
+        <div class="brand-text"><strong>ShareEdu</strong><span>بوابة الإشراف التربوي</span></div>
+      </div>
+
+      <div class="nav-section-label">الأقسام الرئيسية</div>
+      <button class="nav-item" type="button" title="الحساب">
+        <span class="nav-start">
+          <span class="nav-squircle sq-slate"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+          <span class="nav-text">الحساب</span>
+        </span>
+      </button>
+      <button class="nav-item active" type="button" title="الإشراف التربوي">
+        <span class="nav-start">
+          <span class="nav-squircle sq-sky"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></span>
+          <span class="nav-text">الإشراف التربوي</span>
+        </span>
+        <span class="nav-end"><span class="nav-badge warn">8</span></span>
+      </button>
+      <button class="nav-item" type="button" onclick="window.location.href='schedule.html?view=day'" title="جدول الحصص التفاعلي">
+        <span class="nav-start">
+          <span class="nav-squircle sq-amber"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg></span>
+          <span class="nav-text">جدول الحصص والبدلاء</span>
+        </span>
+        <span class="nav-end"><span class="nav-badge warn">2</span></span>
+      </button>
+      <button class="nav-item" type="button" title="شؤون الطلاب">
+        <span class="nav-start">
+          <span class="nav-squircle sq-teal"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span>
+          <span class="nav-text">شؤون الطلاب</span>
+        </span>
+      </button>
+      <button class="nav-item" type="button" title="تقارير التسجيل والاتصال">
+        <span class="nav-start">
+          <span class="nav-squircle sq-violet"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg></span>
+          <span class="nav-text">تقارير التسجيل والاتصال</span>
+        </span>
+      </button>
+      <button class="nav-item" type="button" title="بنك الأسئلة">
+        <span class="nav-start">
+          <span class="nav-squircle sq-emerald"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/></svg></span>
+          <span class="nav-text">بنك الأسئلة</span>
+        </span>
+      </button>
+      <button class="nav-item" type="button" title="الواجبات والاختبارات">
+        <span class="nav-start">
+          <span class="nav-squircle sq-sky"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
+          <span class="nav-text">الواجبات والاختبارات</span>
+        </span>
+        <span class="nav-end"><span class="nav-badge">3</span></span>
+      </button>
+      <button class="nav-item" type="button" title="التعليم عن بعد">
+        <span class="nav-start">
+          <span class="nav-squircle sq-teal"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg></span>
+          <span class="nav-text">التعليم عن بعد</span>
+        </span>
+      </button>
+
+      <div class="sidebar-spacer"></div>
+      <div class="sidebar-dock">
+        <span class="dock-online"><span class="status-dot"></span><span class="dock-text">متصل • الأسبوع 14</span></span>
+        <button class="dock-collapse-btn" id="dockCollapseBtn" type="button" aria-label="طي أو توسيع القائمة" title="طي أو توسيع القائمة">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Column -->
+    <div class="workspace-wrap">
+      <header class="topbar">
+        <div class="topbar-start">
+          <button class="sidebar-toggle" id="sidebarToggle" type="button" aria-label="طي أو توسيع القائمة الجانبية" aria-expanded="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+          <div class="topbar-search">
+            <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="search" id="globalSearch" placeholder="ابحث عن معلم في اللوحة..." aria-label="بحث سريع" />
+          </div>
+        </div>
+        <div class="topbar-end">
+          <button class="notif-pill" id="notifToggle" type="button" aria-pressed="true"><span class="notif-dot"></span><span>الإشعارات</span></button>
+          <button class="icon-action" type="button" aria-label="التنبيهات"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="icon-badge"></span></button>
+          <button class="icon-action" type="button" aria-label="الرسائل"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></button>
+          <button class="profile-trigger" id="profileBtn" type="button" aria-expanded="false" aria-haspopup="true"><span class="profile-avatar">أ</span><span class="profile-meta"><strong>أنور محمد</strong><span>مشرف تربوي</span></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button>
+          <div class="profile-dropdown" id="profileMenu" role="menu">
+            <button class="dropdown-item" type="button" role="menuitem"><span>الملف الشخصي</span></button>
+            <button class="dropdown-item" type="button" role="menuitem"><span>تغيير كلمة المرور</span></button>
+            <button class="dropdown-item" type="button" role="menuitem"><span>تصحيح التاريخ الهجري</span></button>
+            <button class="dropdown-item accent" type="button" role="menuitem"><span>تبديل الدور السريع</span></button>
+            <div class="dropdown-divider"></div>
+            <button class="dropdown-item danger" type="button" role="menuitem"><span>خروج</span></button>
+          </div>
+        </div>
+      </header>
+
+      <main class="main">
+        <!-- Welcome Strip -->
+        <section class="hero-strip gs-reveal">
+          <div class="hero-info">
+            <h1>مرحباً أنور محمد حسين الجمل</h1>
+            <p><span class="role-badge">مشرف تربوي</span><span>لوحة المتابعة اليومية وتقييم أداء المعلمين</span></p>
+          </div>
+          <div class="kpi-strip">
+            <div class="kpi-chip good"><div class="kpi-label">إنجاز التحضير الأسبوعي</div><div class="kpi-val" data-count="82" data-suffix="%">0%</div></div>
+            <div class="kpi-chip warn"><div class="kpi-label">تقارير للمراجعة</div><div class="kpi-val" data-count="8" data-suffix="">0</div></div>
+            <div class="kpi-chip"><div class="kpi-label">الشكاوى الأكاديمية</div><div class="kpi-val">0</div></div>
+          </div>
+        </section>
+
+        <!-- Progressive 3 -> 3x3 Supervisor Tools Bento Grid -->
+        <section aria-label="أدوات الإشراف الرئيسية">
+          <div class="section-title">
+            <span>أدوات الإشراف المركّزة</span>
+            <span class="section-subtitle">أهم 3 أدوات يومية جاهزة أمامك — افتح السهم لاستعراض منظومة الإشراف الكاملة (3×3)</span>
+          </div>
+
+          <!-- Always-Visible Top Row (3 Equal-Height Primary Cards) -->
+          <div class="bento-actions" id="bentoPrimaryGrid">
+            <button class="bento-card featured gs-card" type="button" data-tool="inputs">
+              <div class="bento-top">
+                <span class="bento-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></span>
+                <span class="bento-badge" style="background:rgba(56,189,248,0.22); color:#7DD3FC;">أساسي</span>
+              </div>
+              <div class="bento-body">
+                <div class="bento-title">معاينة إدخالات المعلمين</div>
+                <div class="bento-meta">تحضير الدروس، الواجبات، الخطط وملف الإنجاز</div>
+              </div>
+            </button>
+
+            <div class="bento-card gs-card" id="scheduleCard" role="group" aria-label="جدول الحصص التفاعلي">
+              <div class="bento-top">
+                <span class="bento-icon" style="background:var(--gold-soft); border-color:#FDE68A; color:var(--gold-600);"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg></span>
+                <div style="display:flex; align-items:center; gap:7px;">
+                  <span class="bento-badge crimson" title="حصص معلمين غائبين تحتاج إسناد بديل">2 بلا بديل</span>
+                  <div class="inline-switch" id="scheduleSwitch">
+                    <button class="inline-switch-btn active" type="button" data-sched="day">اليوم</button>
+                    <button class="inline-switch-btn" type="button" data-sched="week">الأسبوع</button>
+                  </div>
+                </div>
+              </div>
+              <div class="bento-body">
+                <div class="bento-title">جدول الحصص التفاعلي والبدلاء</div>
+                <div class="bento-meta" id="scheduleMeta">فتح جدول حصص اليوم وإسناد البدلاء — اضغط للعرض</div>
+              </div>
+            </div>
+
+            <button class="bento-card gs-card" type="button" data-tool="plans">
+              <div class="bento-top">
+                <span class="bento-icon" style="background:var(--emerald-soft); border-color:#A7F3D0; color:var(--emerald-600);"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></span>
+                <span class="bento-badge good">82% مكتمل</span>
+              </div>
+              <div class="bento-body">
+                <div class="bento-title">متابعة التحضير والخطط الأسبوعية</div>
+                <div class="bento-meta">19 من 23 خطة مكتملة هذا الأسبوع</div>
+                <div class="mini-progress"><div class="mini-progress-bar"></div></div>
+              </div>
+            </button>
+          </div>
+
+          <!-- Expandable Rows 2 & 3 (6 Additional Cards -> Completes 3x3 = 9 Cards) -->
+          <div class="bento-extra-collapse" id="bentoExtraWrap" aria-hidden="true">
+            <div class="bento-extra-inner">
+              <div class="bento-actions" id="bentoExtraGrid">
+                <!-- Card 4: Evaluations -->
+                <div class="bento-card" role="group" aria-label="تقييم أداء المعلمين" data-tool="eval">
+                  <div class="bento-top">
+                    <span class="bento-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
+                    <div class="inline-switch" id="evalSwitch">
+                      <button class="inline-switch-btn active" type="button" data-eval="form">استمارة</button>
+                      <button class="inline-switch-btn" type="button" data-eval="results">النتائج</button>
+                    </div>
+                  </div>
+                  <div class="bento-body">
+                    <div class="bento-title">تقييم أداء المعلمين والزيارات</div>
+                    <div class="bento-meta" id="evalMeta">تعبئة استمارة زيارة صفية جديدة للمعلم</div>
+                  </div>
+                </div>
+
+                <!-- Card 5 (NEW - Real ShareEdu TskID=965/966): Electronic Exams & Class Reports -->
+                <button class="bento-card" type="button" data-tool="exams">
+                  <div class="bento-top">
+                    <span class="bento-icon" style="background:var(--violet-soft); border-color:#E9D5FF; color:var(--violet-600);"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="m9 15 2 2 4-4"/><polyline points="14 2 14 8 20 8"/></svg></span>
+                    <span class="bento-badge violet">متوسط 86%</span>
+                  </div>
+                  <div class="bento-body">
+                    <div class="bento-title">الاختبارات الإلكترونية وتقارير الفصول</div>
+                    <div class="bento-meta">تحليل نتائج الاختبارات وبنك الأسئلة للفصول التابعة</div>
+                  </div>
+                </button>
+
+                <!-- Card 6 (NEW - Real ShareEdu TskID=100): Teacher Quotas & Schedule Balance -->
+                <button class="bento-card" type="button" data-tool="quotas">
+                  <div class="bento-top">
+                    <span class="bento-icon" style="background:var(--teal-soft); border-color:#99F6E4; color:var(--teal-600);"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span>
+                    <span class="bento-badge">2 تنبيه نصاب</span>
+                  </div>
+                  <div class="bento-body">
+                    <div class="bento-title">أنصبة المعلمين وتوازن الجدول</div>
+                    <div class="bento-meta">مطابقة النصاب المعتمد مع الحصص المسندة فعلياً</div>
+                  </div>
+                </button>
+
+                <!-- Card 7 (NEW - Real ShareEdu TskID=682/683): Lesson Approval & Passing -->
+                <button class="bento-card" type="button" data-tool="lessons">
+                  <div class="bento-top">
+                    <span class="bento-icon" style="background:var(--emerald-soft); border-color:#A7F3D0; color:var(--emerald-600);"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></span>
+                    <span class="bento-badge" id="pendingLessonsBadge">5 للاعتماد</span>
+                  </div>
+                  <div class="bento-body">
+                    <div class="bento-title">اعتماد وتمرير الدروس ومشاهداتها</div>
+                    <div class="bento-meta">مراجعة الدروس المرئية المرفوعة وتمريرها للطلاب</div>
+                  </div>
+                </button>
+
+                <!-- Card 8: Statistical Reports -->
+                <button class="bento-card" type="button" data-tool="stats">
+                  <div class="bento-top">
+                    <span class="bento-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg></span>
+                    <span class="bento-badge">8 تقارير</span>
+                  </div>
+                  <div class="bento-body">
+                    <div class="bento-title">التحليل الإحصائي وتفاعل اليوم</div>
+                    <div class="bento-meta">تقارير اليوم التفصيلية ومقارنة تفاعل المراحل</div>
+                  </div>
+                </button>
+
+                <!-- Card 9: Academic Complaints & Accountability -->
+                <button class="bento-card" type="button" data-tool="accountability">
+                  <div class="bento-top">
+                    <span class="bento-icon" style="background:var(--muted); border-color:var(--border); color:var(--ink-2);"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+                    <span class="bento-badge neutral">0 شكاوى • 1 مساءلة</span>
+                  </div>
+                  <div class="bento-body">
+                    <div class="bento-title">الشكاوى الأكاديمية والمساءلات</div>
+                    <div class="bento-meta">متابعة الشكاوى الواردة وتنبيهات تأخر الإدخال</div>
+                  </div>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Animated Expand / Collapse Trigger -->
+          <div class="bento-expander-bar">
+            <span class="bento-expander-line"></span>
+            <button class="bento-expander-btn" id="bentoToggleBtn" type="button" aria-expanded="false" aria-controls="bentoExtraWrap">
+              <span id="bentoToggleText">عرض جميع أدوات الإشراف</span>
+              <span class="bento-expander-count" id="bentoToggleCount">+6 أدوات</span>
+              <span class="bento-chevron-wrap" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+              </span>
+            </button>
+            <span class="bento-expander-line"></span>
+          </div>
+        </section>
+
+        <!-- Balanced Equal-Height 2-Column Daily Operations Strip (Zero Dead Whitespace) -->
+        <section class="ops-row gs-reveal" aria-label="مهام اليوم ومركز التواصل">
+          <div class="ops-card">
+            <div class="ops-card-head">
+              <span>مهام اليوم العاجلة للمشرف</span>
+              <span class="urgent-badge">3 مهام نشطة</span>
+            </div>
+            <div class="quick-list">
+              <button class="task-card urgent" type="button" id="urgentTeacherTask">
+                <div>
+                  <div class="task-title">متابعة معلم بحاجة لدعم عاجل</div>
+                  <div class="task-sub">عاصم عبدالله عبدالمحسن محمد (المتوسط 70% — تحضير متأخر)</div>
+                </div>
+                <span class="task-pill">معاينة</span>
+              </button>
+              <button class="task-card urgent" type="button" onclick="window.location.href='schedule.html?view=day'">
+                <div>
+                  <div class="task-title">حصتان بلا معلم بديل في جدول اليوم</div>
+                  <div class="task-sub">إسناد بديل فوري لمعلمي الحاسب والعلوم الغائبين</div>
+                </div>
+                <span class="task-pill">إسناد</span>
+              </button>
+              <button class="task-card" type="button" data-tool="lessons">
+                <div>
+                  <div class="task-title">اعتماد 5 دروس مرئية مرفوعة اليوم</div>
+                  <div class="task-sub">مراجعة المحتوى وتمريره لطلاب المرحلة الثانوية</div>
+                </div>
+                <span class="task-pill">مراجعة</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="ops-card">
+            <div class="ops-card-head">
+              <span>مركز التواصل الموحّد</span>
+              <span class="live-badge">متصل الآن</span>
+            </div>
+            <div class="quick-list">
+              <button class="quick-item" type="button" onclick="showToast('جاري فتح غرفة الاجتماعات الحية للمشرفين والمعلمين...')">
+                <span class="quick-start">
+                  <span class="quick-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m22 8-6 4 6 4V8Z"/><rect width="14" height="12" x="2" y="6" rx="2"/></svg></span>
+                  <span>الاجتماعات الحية واللقاءات التربوية<small class="quick-sub">بدء اجتماع فوري مع معلمي القسم</small></span>
+                </span>
+                <span class="status-dot"></span>
+              </button>
+              <button class="quick-item" type="button" onclick="showToast('تم فتح نافذة إرسال تعميم وإشعار فوري للمعلمين التابعين')">
+                <span class="quick-start">
+                  <span class="quick-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>
+                  <span>إرسال إشعار أو تعميم للمعلمين<small class="quick-sub">تنبيه فوري عبر البوابة وتطبيق الجوال</small></span>
+                </span>
+                <span class="status-dot"></span>
+              </button>
+              <button class="quick-item" type="button" onclick="showToast('فتح صندوق المحادثات والرسائل التربوية (3 رسائل جديدة)')">
+                <span class="quick-start">
+                  <span class="quick-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+                  <span>المحادثات وصندوق الرسائل<small class="quick-sub">تواصل مباشر وموثّق مع المعلمين والإدارة</small></span>
+                </span>
+                <span class="status-dot"></span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Unified Full-Width Performance Table + Live ApexCharts Side-by-Side -->
+        <section class="data-card gs-reveal" aria-label="مؤشرات الأداء والمخطط البياني">
+          <div class="data-card-header">
+            <div class="data-card-title">
+              <span>مؤشرات الأداء والتحليل البياني</span>
+              <span class="section-subtitle">(متزامن لحظياً)</span>
+            </div>
+            <div class="table-tools">
+              <input type="search" id="tableSearch" class="mini-input" placeholder="تصفية باسم المعلم..." aria-label="تصفية باسم المعلم" />
+              <select id="statusFilter" class="mini-select" aria-label="تصفية حسب التقدير"><option value="all">جميع الحالات</option><option value="excellent">ممتاز (90%+)</option><option value="good">جيد جداً (75-89%)</option><option value="needs">بحاجة لمتابعة</option></select>
+              <select id="sortOrder" class="mini-select" aria-label="ترتيب المعلمين"><option value="desc">الأعلى أداءً أولاً</option><option value="asc">الأقل أداءً أولاً</option><option value="alpha">الترتيب الأبجدي</option></select>
+            </div>
+          </div>
+
+          <div class="perf-split">
+            <div class="perf-table-pane">
+              <div class="table-wrap">
+                <table class="perf-table"><thead><tr><th>المعلم</th><th>الدرجات</th><th>التقييمات</th><th>التقدير</th><th>إجراء</th></tr></thead><tbody id="perfTableBody"></tbody></table>
+                <div class="empty-state" id="emptyState" style="display:none;">لا توجد نتائج مطابقة لبحثك.</div>
+              </div>
+            </div>
+
+            <div class="perf-chart-pane">
+              <div class="chart-pane-head">
+                <span class="chart-pane-title">مقارنة الأداء البيانية</span>
+                <div class="segmented" role="tablist" aria-label="نوع البيانات"><button class="seg-btn active" type="button" data-mode="both" role="tab" aria-selected="true">كلاهما</button><button class="seg-btn" type="button" data-mode="grades" role="tab" aria-selected="false">الدرجات</button><button class="seg-btn" type="button" data-mode="evals" role="tab" aria-selected="false">التقييمات</button></div>
+              </div>
+              <div class="chart-box"><div id="apexPerfChart"></div></div>
+            </div>
+          </div>
+        </section>
+
+        <footer class="workspace-footer">
+          <span>منصة ShareEdu للإشراف التربوي — تصميم المحيط والزجاج العائم</span>
+          <div class="footer-links"><button class="footer-pill" type="button">الرؤية</button><button class="footer-pill" type="button">الرسالة</button></div>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <!-- Slide-Over Universal Preview Drawer (Teachers + Supervisor Tools) -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer" id="teacherDrawer" aria-label="معاينة سريعة" aria-hidden="true">
+    <div class="drawer-header">
+      <div class="drawer-title">
+        <div class="drawer-avatar" id="drawerAvatar">م</div>
+        <div>
+          <strong id="drawerName" style="display:block; font-size:16px; color:var(--ocean-900);">اسم المعلم</strong>
+          <span id="drawerSub" style="font-size:13px; color:var(--ink-3);">التفاصيل السريعة</span>
+        </div>
+      </div>
+      <button class="drawer-close" id="drawerClose" type="button" aria-label="إغلاق المعاينة"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+    <div class="drawer-footer">
+      <button class="btn-primary" type="button" id="drawerNotifyBtn">إرسال تنبيه للمعلم</button>
+      <button class="btn-secondary" type="button" id="drawerEvalBtn">فتح استمارة التقييم</button>
+    </div>
+  </aside>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    function loadScript(localSrc, cdnSrc) {
+      return new Promise(resolve => {
+        const s = document.createElement('script');
+        s.src = localSrc;
+        s.onload = resolve;
+        s.onerror = () => {
+          const fb = document.createElement('script');
+          fb.src = cdnSrc;
+          fb.onload = resolve;
+          fb.onerror = resolve;
+          document.head.appendChild(fb);
+        };
+        document.head.appendChild(s);
+      });
+    }
+
+    const teachers = [
+      { id: 1, name: 'مشعل يحيى محمد مفرج', short: 'مشعل مفرج', subject: 'الرياضيات', grade: 92, evalScore: 88, preps: '12 / 12 درس', plan: 'مكتملة', hw: '6 واجبات', portfolio: 'محدّث', officialQuota: 18, actualQuota: 18 },
+      { id: 2, name: 'سعيد محمد سعيد القحطاني', short: 'سعيد القحطاني', subject: 'اللغة العربية', grade: 96, evalScore: 94, preps: '14 / 14 درس', plan: 'مكتملة', hw: '8 واجبات', portfolio: 'مكتمل', officialQuota: 20, actualQuota: 20 },
+      { id: 3, name: 'باسل مصلح عطاالله الحربي', short: 'باسل الحربي', subject: 'العلوم', grade: 84, evalScore: 79, preps: '9 / 11 درس', plan: 'مكتملة', hw: '4 واجبات', portfolio: 'قيد التحديث', officialQuota: 18, actualQuota: 16 },
+      { id: 4, name: 'عبدالعزيز عباس موسى العلوي', short: 'عبدالعزيز العلوي', subject: 'اللغة الإنجليزية', grade: 78, evalScore: 74, preps: '7 / 10 دروس', plan: 'ناقصة', hw: '3 واجبات', portfolio: 'غير مكتمل', officialQuota: 20, actualQuota: 20 },
+      { id: 5, name: 'عبدالعزيز عادل صديق صديق', short: 'عبدالعزيز صديق', subject: 'الحاسب الآلي', grade: 94, evalScore: 91, preps: '10 / 10 دروس', plan: 'مكتملة', hw: '5 واجبات', portfolio: 'مكتمل', officialQuota: 16, actualQuota: 16 },
+      { id: 6, name: 'عواد ماجد أحمد الحداد', short: 'عواد الحداد', subject: 'الاجتماعيات', grade: 87, evalScore: 83, preps: '8 / 9 دروس', plan: 'مكتملة', hw: '4 واجبات', portfolio: 'محدّث', officialQuota: 18, actualQuota: 18 },
+      { id: 7, name: 'عاصم عبدالله عبدالمحسن محمد', short: 'عاصم محمد', subject: 'الفيزياء', grade: 72, evalScore: 68, preps: '4 / 10 دروس', plan: 'متأخرة', hw: '2 واجب', portfolio: 'فارغ', officialQuota: 18, actualQuota: 14 },
+      { id: 8, name: 'عبدالعزيز نافع حبيب السلمي', short: 'عبدالعزيز السلمي', subject: 'الكيمياء', grade: 89, evalScore: 85, preps: '11 / 12 درس', plan: 'مكتملة', hw: '5 واجبات', portfolio: 'محدّث', officialQuota: 18, actualQuota: 18 }
+    ];
+
+    const pendingLessons = [
+      { id: 101, title: 'التشفير في الأمن السيبراني', teacher: 'جواد ماجد أحمد الحداد', cls: 'الثالث الثانوي/4', approved: false },
+      { id: 102, title: 'هياكل البيانات والقوائم المترابطة', teacher: 'عبدالعزيز عادل صديق', cls: 'الثاني الثانوي/2', approved: false },
+      { id: 103, title: 'قوانين نيوتن للحركة الدائرية', teacher: 'عاصم عبدالله محمد', cls: 'الأول الثانوي/3', approved: false },
+      { id: 104, title: 'الاتزان الكيميائي وتطبيقاته', teacher: 'عبدالعزيز نافع السلمي', cls: 'الثالث الثانوي/1', approved: false },
+      { id: 105, title: 'التفاضل وتطبيقات القيم القصوى', teacher: 'مشعل يحيى مفرج', cls: 'الثالث الثانوي/2', approved: false }
+    ];
+
+    let selectedTeacherId = null, chartMode = 'both', scheduleView = 'day', bentoExpanded = false, toastTimer, apexChart = null;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const tbody = document.getElementById('perfTableBody'), emptyState = document.getElementById('emptyState');
+    const tableSearch = document.getElementById('tableSearch'), globalSearch = document.getElementById('globalSearch');
+    const statusFilter = document.getElementById('statusFilter'), sortOrder = document.getElementById('sortOrder'), toast = document.getElementById('toast');
+
+    function getStatus(avg) {
+      if (avg >= 90) return { key: 'excellent', label: 'ممتاز' };
+      if (avg >= 75) return { key: 'good', label: 'جيد جداً' };
+      return { key: 'needs', label: 'متابعة' };
+    }
+    function showToast(msg) {
+      toast.textContent = msg; toast.classList.add('show');
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
+    }
+    function getFilteredSortedTeachers() {
+      const q = (tableSearch.value || globalSearch.value || '').trim(), statusVal = statusFilter.value, sortVal = sortOrder.value;
+      const list = teachers.filter(t => {
+        const avg = (t.grade + t.evalScore) / 2, st = getStatus(avg).key;
+        return (!q || t.name.includes(q)) && (statusVal === 'all' || st === statusVal);
+      });
+      list.sort((a, b) => {
+        const avgA = (a.grade + a.evalScore) / 2, avgB = (b.grade + b.evalScore) / 2;
+        if (sortVal === 'desc') return avgB - avgA;
+        if (sortVal === 'asc') return avgA - avgB;
+        return a.name.localeCompare(b.name, 'ar');
+      });
+      return list;
+    }
+
+    // Interactive Progressive 3 -> 3x3 Bento Expand / Collapse
+    const bentoToggleBtn = document.getElementById('bentoToggleBtn');
+    const bentoExtraWrap = document.getElementById('bentoExtraWrap');
+    const bentoToggleText = document.getElementById('bentoToggleText');
+    const bentoToggleCount = document.getElementById('bentoToggleCount');
+
+    bentoToggleBtn.addEventListener('click', () => {
+      bentoExpanded = !bentoExpanded;
+      bentoExtraWrap.classList.toggle('expanded', bentoExpanded);
+      bentoToggleBtn.classList.toggle('expanded', bentoExpanded);
+      bentoToggleBtn.setAttribute('aria-expanded', String(bentoExpanded));
+      bentoExtraWrap.setAttribute('aria-hidden', String(!bentoExpanded));
+      bentoToggleText.textContent = bentoExpanded ? 'طي الأدوات الإضافية' : 'عرض جميع أدوات الإشراف';
+      bentoToggleCount.textContent = bentoExpanded ? '9 / 9 معروضة' : '+6 أدوات';
+
+      if (bentoExpanded && window.gsap && !reducedMotion) {
+        gsap.fromTo('#bentoExtraGrid .bento-card',
+          { y: 16, opacity: 0 },
+          { y: 0, opacity: 1, stagger: 0.045, duration: 0.34, ease: 'power2.out', clearProps: 'transform,opacity' }
+        );
+      }
+    });
+
+    // Slide-Over Drawer (Teacher Preview + Supervisor Tool Previews)
+    const drawer = document.getElementById('teacherDrawer'), backdrop = document.getElementById('drawerBackdrop');
+    const drawerAvatar = document.getElementById('drawerAvatar'), drawerName = document.getElementById('drawerName'), drawerSub = document.getElementById('drawerSub'), drawerBody = document.getElementById('drawerBody');
+    const drawerNotifyBtn = document.getElementById('drawerNotifyBtn'), drawerEvalBtn = document.getElementById('drawerEvalBtn');
+
+    function showDrawerShell() {
+      drawer.classList.add('open'); backdrop.classList.add('open'); drawer.setAttribute('aria-hidden', 'false');
+      if (window.gsap && !reducedMotion) {
+        gsap.fromTo('#drawerBody > *', { y: 12, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.05, duration: 0.28, ease: 'power2.out' });
+      }
+    }
+
+    function openDrawer(teacherId) {
+      const t = teachers.find(x => x.id === teacherId); if (!t) return;
+      selectedTeacherId = t.id; renderTable(false);
+      const st = getStatus((t.grade + t.evalScore) / 2);
+      drawerAvatar.textContent = t.name.charAt(0); drawerName.textContent = t.name;
+      drawerSub.textContent = `التخصص: ${t.subject} • التقدير: ${st.label}`;
+      drawerNotifyBtn.textContent = 'إرسال تنبيه للمعلم';
+      drawerEvalBtn.textContent = 'فتح استمارة التقييم';
+      drawerNotifyBtn.onclick = () => showToast(`تم تجهيز إشعار سريع للمعلم: ${t.name}`);
+      drawerEvalBtn.onclick = () => showToast(`فتح استمارة تقييم الزيارة الصفية: ${t.name}`);
+      drawerBody.innerHTML = `
+        <div class="drawer-scores">
+          <div class="drawer-score-box"><div class="lbl">الدرجات</div><div class="val">${t.grade}%</div><div class="meter-track"><div class="meter-fill" style="width:${t.grade}%"></div></div></div>
+          <div class="drawer-score-box"><div class="lbl">التقييمات</div><div class="val">${t.evalScore}%</div><div class="meter-track"><div class="meter-fill teal" style="width:${t.evalScore}%"></div></div></div>
+        </div>
+        <div class="drawer-checks">
+          <div class="check-row"><div><strong>تحضير الدروس</strong><span class="sub">الحصص المرفوعة هذا الفصل</span></div><span class="status-pill good">${t.preps}</span></div>
+          <div class="check-row"><div><strong>الخطة الأسبوعية</strong><span class="sub">حالة التسليم الأسبوعي</span></div><span class="status-pill ${t.plan === 'مكتملة' ? 'excellent' : 'needs'}">${t.plan}</span></div>
+          <div class="check-row"><div><strong>الواجبات الإلكترونية</strong><span class="sub">المسندة للطلاب</span></div><span class="status-pill good">${t.hw}</span></div>
+          <div class="check-row"><div><strong>ملف الإنجاز للمعلم</strong><span class="sub">الشهادات والتوثيق</span></div><span class="status-pill ${t.portfolio === 'فارغ' || t.portfolio === 'غير مكتمل' ? 'needs' : 'excellent'}">${t.portfolio}</span></div>
+        </div>`;
+      showDrawerShell();
+    }
+
+    function openToolDrawer(toolKey) {
+      if (toolKey === 'exams') {
+        drawerAvatar.textContent = 'خ';
+        drawerName.textContent = 'الاختبارات الإلكترونية وتقارير الفصول';
+        drawerSub.textContent = 'ملخص نتائج اختبارات الأسبوع 14 وبنك الأسئلة';
+        drawerNotifyBtn.textContent = 'تصدير تقرير الفصول';
+        drawerEvalBtn.textContent = 'مراجعة بنك الأسئلة';
+        drawerNotifyBtn.onclick = () => showToast('جاري تصدير تقرير نتائج الاختبارات للفصول التابعة...');
+        drawerEvalBtn.onclick = () => showToast('تم فتح بنك الأسئلة المعتمد للقسم');
+        drawerBody.innerHTML = `
+          <div class="drawer-scores">
+            <div class="drawer-score-box"><div class="lbl">متوسط الفصول العام</div><div class="val">86%</div><div class="meter-track"><div class="meter-fill" style="width:86%"></div></div></div>
+            <div class="drawer-score-box"><div class="lbl">اختبارات نشطة هذا الأسبوع</div><div class="val">14</div><div class="meter-track"><div class="meter-fill teal" style="width:90%"></div></div></div>
+          </div>
+          <div class="drawer-checks">
+            <div class="check-row"><div><strong>الرياضيات — الثالث الثانوي/2</strong><span class="sub">أ. مشعل مفرج • 28 طالباً أدوا الاختبار</span></div><span class="status-pill excellent">متوسط 91%</span></div>
+            <div class="check-row"><div><strong>الأمن السيبراني — الثالث الثانوي/4</strong><span class="sub">أ. عبد العزيز صديق • 26 طالباً</span></div><span class="status-pill excellent">متوسط 93%</span></div>
+            <div class="check-row"><div><strong>العلوم — الثاني المتوسط/1</strong><span class="sub">أ. باسل الحربي • 24 طالباً</span></div><span class="status-pill good">متوسط 81%</span></div>
+            <div class="check-row"><div><strong>الفيزياء — الأول الثانوي/3</strong><span class="sub">أ. عاصم محمد • يحتاج مراجعة الفقرة 4</span></div><span class="status-pill needs">متوسط 69%</span></div>
+          </div>`;
+        showDrawerShell();
+      } else if (toolKey === 'quotas') {
+        drawerAvatar.textContent = 'ن';
+        drawerName.textContent = 'أنصبة المعلمين وتوازن الجدول';
+        drawerSub.textContent = 'مقارنة النصاب المعتمد بالحصص المسندة فعلياً (TskID=100)';
+        drawerNotifyBtn.textContent = 'فتح الجدول التفاعلي';
+        drawerEvalBtn.textContent = 'إشعار شؤون المعلمين';
+        drawerNotifyBtn.onclick = () => { window.location.href = 'schedule.html?view=week'; };
+        drawerEvalBtn.onclick = () => showToast('تم إرسال ملاحظة فروقات النصاب لشؤون المعلمين');
+        drawerBody.innerHTML = `
+          <div class="drawer-scores">
+            <div class="drawer-score-box"><div class="lbl">معلمون بنصاب متطابق</div><div class="val">6 / 8</div><div class="meter-track"><div class="meter-fill teal" style="width:75%"></div></div></div>
+            <div class="drawer-score-box"><div class="lbl">فروقات تحتاج مراجعة</div><div class="val" style="color:var(--gold-600);">2</div><div class="meter-track"><div class="meter-fill" style="width:25%"></div></div></div>
+          </div>
+          <div class="drawer-checks">
+            ${teachers.slice(0, 6).map(t => {
+              const diff = t.actualQuota - t.officialQuota;
+              const cls = diff === 0 ? 'excellent' : 'needs';
+              const txt = diff === 0 ? `${t.actualQuota} حصة ✓` : `فعلي ${t.actualQuota} / معتمد ${t.officialQuota}`;
+              return `<div class="check-row"><div><strong>${t.name}</strong><span class="sub">${t.subject}</span></div><span class="status-pill ${cls}">${txt}</span></div>`;
+            }).join('')}
+          </div>`;
+        showDrawerShell();
+      } else if (toolKey === 'lessons') {
+        renderPendingLessonsDrawer();
+        showDrawerShell();
+      } else {
+        openDrawer(2);
+      }
+    }
+
+    function renderPendingLessonsDrawer() {
+      const remaining = pendingLessons.filter(l => !l.approved).length;
+      const badge = document.getElementById('pendingLessonsBadge');
+      if (badge) {
+        badge.textContent = remaining ? `${remaining} للاعتماد` : 'مكتمل ✓';
+        badge.className = 'bento-badge ' + (remaining ? '' : 'good');
+      }
+      drawerAvatar.textContent = 'د';
+      drawerName.textContent = 'اعتماد وتمرير الدروس المرفوعة';
+      drawerSub.textContent = remaining ? `يوجد ${remaining} دروس بانتظار مراجعة المشرف` : 'تم اعتماد جميع الدروس المرفوعة اليوم!';
+      drawerNotifyBtn.textContent = 'اعتماد الكل دفعة واحدة';
+      drawerEvalBtn.textContent = 'إغلاق';
+      drawerNotifyBtn.onclick = () => {
+        pendingLessons.forEach(l => { l.approved = true; });
+        renderPendingLessonsDrawer();
+        showToast('تم اعتماد وتمرير جميع الدروس المرفوعة بنجاح ✓');
+      };
+      drawerEvalBtn.onclick = closeDrawer;
+      drawerBody.innerHTML = `<div class="drawer-checks">${pendingLessons.map(l => `
+        <div class="check-row">
+          <div><strong>${l.title}</strong><span class="sub">${l.teacher} • ${l.cls}</span></div>
+          <button type="button" class="mini-approve-btn ${l.approved ? 'done' : ''}" data-lid="${l.id}">${l.approved ? 'تم الاعتماد ✓' : 'اعتماد ✓'}</button>
+        </div>`).join('')}</div>`;
+      drawerBody.querySelectorAll('.mini-approve-btn:not(.done)').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = pendingLessons.find(x => x.id === Number(btn.dataset.lid));
+          if (item) { item.approved = true; renderPendingLessonsDrawer(); showToast(`تم اعتماد وتمرير درس: ${item.title}`); }
+        });
+      });
+    }
+
+    function closeDrawer() { drawer.classList.remove('open'); backdrop.classList.remove('open'); drawer.setAttribute('aria-hidden', 'true'); }
+    document.getElementById('drawerClose').addEventListener('click', closeDrawer);
+    backdrop.addEventListener('click', closeDrawer);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
+    document.getElementById('urgentTeacherTask').addEventListener('click', () => openDrawer(7));
+
+    document.querySelectorAll('[data-tool]').forEach(el => {
+      el.addEventListener('click', e => {
+        if (e.target.closest('.inline-switch')) return;
+        openToolDrawer(el.dataset.tool);
+      });
+    });
+
+    // Table Rendering with GSAP Flip Layout Transitions
+    function renderTable(animate = true) {
+      const state = (animate && window.Flip && !reducedMotion) ? Flip.getState('#perfTableBody tr') : null;
+      const list = getFilteredSortedTeachers();
+      tbody.innerHTML = '';
+      if (!list.length) { emptyState.style.display = 'block'; return; }
+      emptyState.style.display = 'none';
+      list.forEach(t => {
+        const avg = (t.grade + t.evalScore) / 2, st = getStatus(avg), tr = document.createElement('tr');
+        tr.dataset.flipId = 'teacher-' + t.id;
+        if (selectedTeacherId === t.id) tr.classList.add('selected');
+        tr.innerHTML = `
+          <td><div class="teacher-cell"><span class="teacher-initial">${t.name.charAt(0)}</span><span>${t.name}</span></div></td>
+          <td><div class="meter-wrap"><div class="meter-track"><div class="meter-fill" style="width:${t.grade}%"></div></div><span class="meter-val">${t.grade}%</span></div></td>
+          <td><div class="meter-wrap"><div class="meter-track"><div class="meter-fill teal" style="width:${t.evalScore}%"></div></div><span class="meter-val">${t.evalScore}%</span></div></td>
+          <td><span class="status-pill ${st.key}">${st.label}</span></td>
+          <td><button class="row-action-btn" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg><span>معاينة</span></button></td>`;
+        tr.addEventListener('click', e => {
+          if (e.target.closest('.row-action-btn')) { e.stopPropagation(); openDrawer(t.id); return; }
+          selectedTeacherId = selectedTeacherId === t.id ? null : t.id;
+          renderTable(false);
+        });
+        tbody.appendChild(tr);
+      });
+      if (state) {
+        Flip.from(state, { duration: 0.35, ease: 'power2.out', absolute: false, stagger: 0.02 });
+      }
+    }
+
+    // Live ApexCharts Renderer
+    function renderApexChart() {
+      if (!window.ApexCharts) return;
+      const list = getFilteredSortedTeachers();
+      const data = list.length ? list : teachers;
+      const categories = data.map(t => t.short);
+      let series = [], colors = [];
+      if (chartMode === 'both') {
+        series = [
+          { name: 'الدرجات', data: data.map(t => t.grade) },
+          { name: 'التقييمات', data: data.map(t => t.evalScore) }
+        ];
+        colors = ['#0284C7', '#0D9488'];
+      } else if (chartMode === 'grades') {
+        series = [{ name: 'الدرجات', data: data.map(t => t.grade) }];
+        colors = ['#0284C7'];
+      } else {
+        series = [{ name: 'التقييمات', data: data.map(t => t.evalScore) }];
+        colors = ['#0D9488'];
+      }
+
+      const options = {
+        chart: {
+          type: 'bar', height: 380, fontFamily: 'IBM Plex Sans Arabic, sans-serif',
+          toolbar: { show: false },
+          animations: { enabled: !reducedMotion, easing: 'easeinout', speed: 480, animateGradually: { enabled: true, delay: 40 } },
+          events: {
+            dataPointSelection: (event, chartContext, config) => {
+              const t = data[config.dataPointIndex];
+              if (t) openDrawer(t.id);
+            }
+          }
+        },
+        series, colors,
+        plotOptions: {
+          bar: {
+            horizontal: true,
+            borderRadius: 5,
+            barHeight: chartMode === 'both' ? '72%' : '54%',
+            borderRadiusApplication: 'end'
+          }
+        },
+        fill: { type: 'gradient', gradient: { shade: 'light', type: 'horizontal', shadeIntensity: 0.16, opacityFrom: 0.96, opacityTo: 0.85, stops: [0, 100] } },
+        dataLabels: { enabled: false },
+        stroke: { show: true, width: 2, colors: ['transparent'] },
+        xaxis: {
+          min: 0, max: 100, tickAmount: 4, categories,
+          labels: { style: { colors: '#475569', fontSize: '12px' }, formatter: v => v + '%' },
+          axisBorder: { show: false }, axisTicks: { show: false }
+        },
+        yaxis: {
+          labels: { style: { colors: '#0F172A', fontSize: '12.5px', fontWeight: 600 }, maxWidth: 120 }
+        },
+        grid: { borderColor: '#E2E8F0', strokeDashArray: 4, xaxis: { lines: { show: true } }, yaxis: { lines: { show: false } } },
+        tooltip: { y: { formatter: val => val + '%' } },
+        legend: { position: 'bottom', fontSize: '13px', fontWeight: 600, markers: { radius: 4 } }
+      };
+
+      if (apexChart) {
+        apexChart.updateOptions({ colors, xaxis: { categories }, plotOptions: options.plotOptions });
+        apexChart.updateSeries(series);
+      } else {
+        apexChart = new ApexCharts(document.querySelector('#apexPerfChart'), options);
+        apexChart.render();
+      }
+    }
+
+    // Event Bindings
+    tableSearch.addEventListener('input', () => { globalSearch.value = tableSearch.value; renderTable(true); renderApexChart(); });
+    globalSearch.addEventListener('input', () => { tableSearch.value = globalSearch.value; renderTable(true); renderApexChart(); });
+    statusFilter.addEventListener('change', () => { renderTable(true); renderApexChart(); });
+    sortOrder.addEventListener('change', () => { renderTable(true); renderApexChart(); });
+
+    document.querySelectorAll('.seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.seg-btn').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
+        btn.classList.add('active'); btn.setAttribute('aria-selected', 'true');
+        chartMode = btn.dataset.mode; renderApexChart();
+      });
+    });
+
+    // Schedule Card (Day / Week navigation)
+    const scheduleCard = document.getElementById('scheduleCard'), scheduleMeta = document.getElementById('scheduleMeta');
+    scheduleCard.addEventListener('click', e => {
+      if (!e.target.closest('#scheduleSwitch')) window.location.href = `schedule.html?view=${scheduleView}`;
+    });
+    document.querySelectorAll('#scheduleSwitch .inline-switch-btn').forEach(btn => {
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        document.querySelectorAll('#scheduleSwitch .inline-switch-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active'); scheduleView = btn.dataset.sched;
+        scheduleMeta.textContent = scheduleView === 'day' ? 'فتح جدول حصص اليوم وإسناد البدلاء — اضغط للعرض' : 'فتح الجدول الأسبوعي الشامل — اضغط للعرض';
+      });
+    });
+
+    const evalMeta = document.getElementById('evalMeta');
+    document.querySelectorAll('#evalSwitch .inline-switch-btn').forEach(btn => {
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        document.querySelectorAll('#evalSwitch .inline-switch-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        evalMeta.textContent = btn.dataset.eval === 'form' ? 'تعبئة استمارة زيارة صفية جديدة للمعلم' : 'تحليل ومقارنة نتائج التقييمات';
+      });
+    });
+
+    const sidebar = document.getElementById('sidebar'), sidebarToggle = document.getElementById('sidebarToggle'), dockCollapseBtn = document.getElementById('dockCollapseBtn'), sidebarBackdrop = document.getElementById('sidebarBackdrop');
+    const isMobileView = () => window.innerWidth <= 860;
+    function syncMobileSidebar() {
+      if (isMobileView()) {
+        sidebar.classList.add('collapsed');
+        sidebarToggle.setAttribute('aria-expanded', 'false');
+        sidebarBackdrop.classList.remove('open');
+      } else {
+        sidebarBackdrop.classList.remove('open');
+      }
+    }
+    function toggleSidebarState() {
+      const collapsed = sidebar.classList.toggle('collapsed');
+      sidebarToggle.setAttribute('aria-expanded', String(!collapsed));
+      if (isMobileView()) sidebarBackdrop.classList.toggle('open', !collapsed);
+    }
+    syncMobileSidebar();
+    sidebarToggle.addEventListener('click', toggleSidebarState);
+    dockCollapseBtn.addEventListener('click', toggleSidebarState);
+    sidebarBackdrop.addEventListener('click', () => {
+      sidebar.classList.add('collapsed');
+      sidebarToggle.setAttribute('aria-expanded', 'false');
+      sidebarBackdrop.classList.remove('open');
+    });
+
+    const profileBtn = document.getElementById('profileBtn'), profileMenu = document.getElementById('profileMenu');
+    profileBtn.addEventListener('click', e => { e.stopPropagation(); const open = profileMenu.classList.toggle('open'); profileBtn.setAttribute('aria-expanded', String(open)); });
+    document.addEventListener('click', e => { if (!profileMenu.contains(e.target) && e.target !== profileBtn) { profileMenu.classList.remove('open'); profileBtn.setAttribute('aria-expanded', 'false'); } });
+    const notifToggle = document.getElementById('notifToggle');
+    notifToggle.addEventListener('click', () => { const curr = notifToggle.getAttribute('aria-pressed') === 'true'; notifToggle.setAttribute('aria-pressed', String(!curr)); });
+
+    // Mouse Spotlight Tracking on All 9 Bento Cards
+    document.querySelectorAll('.bento-card').forEach(card => {
+      card.addEventListener('mousemove', e => {
+        const r = card.getBoundingClientRect();
+        card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+        card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+      });
+    });
+
+    renderTable(false);
+
+    // Boot Libraries & Cinematic GSAP Entrance
+    (async function boot() {
+      await loadScript('vendor/gsap.min.js', 'https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js');
+      await Promise.all([
+        loadScript('vendor/Flip.min.js', 'https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/Flip.min.js'),
+        loadScript('vendor/apexcharts.min.js', 'https://cdn.jsdelivr.net/npm/apexcharts@3.49.2/dist/apexcharts.min.js'),
+        loadScript('vendor/vanilla-tilt.min.js', 'https://cdn.jsdelivr.net/npm/vanilla-tilt@1.8.1/dist/vanilla-tilt.min.js')
+      ]);
+
+      if (window.gsap && window.Flip) gsap.registerPlugin(Flip);
+      renderApexChart();
+
+      const initTilt = () => {
+        if (!reducedMotion && window.VanillaTilt && window.matchMedia('(hover: hover)').matches) {
+          VanillaTilt.init(document.querySelectorAll('.bento-card'), { max: 3.5, speed: 400, glare: true, 'max-glare': 0.10, scale: 1.012 });
+        }
+      };
+
+      if (!reducedMotion) {
+        if (window.gsap) {
+          const tl = gsap.timeline({ defaults: { ease: 'power3.out' }, onComplete: initTilt });
+          tl.fromTo('.hero-strip', { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.42, clearProps: 'transform,opacity' })
+            .fromTo('.gs-card', { y: 18, opacity: 0, scale: 0.98 }, { y: 0, opacity: 1, scale: 1, stagger: 0.06, duration: 0.42, clearProps: 'transform,opacity' }, '-=0.22')
+            .fromTo('.ops-row, .data-card', { y: 18, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.08, duration: 0.42, clearProps: 'transform,opacity' }, '-=0.24');
+
+          document.querySelectorAll('.kpi-val[data-count]').forEach(el => {
+            const target = Number(el.dataset.count), suffix = el.dataset.suffix || '';
+            const obj = { val: 0 };
+            gsap.to(obj, { val: target, duration: 0.85, ease: 'power2.out', onUpdate: () => { el.textContent = Math.round(obj.val) + suffix; } });
+          });
+        } else {
+          initTilt();
+        }
+      } else {
+        document.querySelectorAll('.kpi-val[data-count]').forEach(el => { el.textContent = el.dataset.count + (el.dataset.suffix || ''); });
+      }
+    })();
+  </script>
+</body>
+</html>

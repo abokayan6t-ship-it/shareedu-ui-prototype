@@ -1,0 +1,2112 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShareEdu — الجدول التفاعلي للمعلمين وحصص الانتظار</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    @view-transition { navigation: auto; }
+
+    :root {
+      --ocean-950: #071929;
+      --ocean-900: #0B253A;
+      --ocean-800: #113552;
+      --sky-500: #0EA5E9;
+      --sky-600: #0284C7;
+      --sky-400: #38BDF8;
+      --sky-soft: #E0F2FE;
+      --teal-600: #0D9488;
+      --teal-soft: #CCFBF1;
+      --gold-600: #D97706;
+      --gold-soft: #FEF3C7;
+      --emerald-600: #059669;
+      --emerald-soft: #ECFDF5;
+      --crimson-600: #DC2626;
+      --crimson-soft: #FEF2F2;
+      --bg: #F4F7FB;
+      --card: #FFFFFF;
+      --muted: #F1F5F9;
+      --ink: #0F172A;
+      --ink-2: #475569;
+      --ink-3: #64748B;
+      --border: #E2E8F0;
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --shadow-xs: 0 1px 2px rgba(11, 37, 58, 0.04);
+      --shadow-sm: 0 4px 14px rgba(11, 37, 58, 0.06);
+      --shadow-md: 0 12px 28px rgba(11, 37, 58, 0.10);
+      --shadow-lg: 0 22px 48px rgba(11, 37, 58, 0.16);
+      --sidebar-w: 252px;
+      --sidebar-w-collapsed: 74px;
+      --transition: 200ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif;
+      background:
+        radial-gradient(620px circle at 96% 8%, rgba(56, 189, 248, 0.16), transparent 55%),
+        radial-gradient(540px circle at 88% 68%, rgba(45, 212, 191, 0.12), transparent 55%),
+        radial-gradient(600px circle at 10% 4%, rgba(14, 165, 233, 0.09), transparent 50%),
+        var(--bg);
+      background-attachment: fixed;
+      color: var(--ink);
+      font-size: 15px;
+      line-height: 1.6;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    button, input, select, textarea { font-family: inherit; }
+    a { text-decoration: none; color: inherit; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible, [tabindex="0"]:focus-visible {
+      outline: 2px solid var(--sky-500);
+      outline-offset: 2px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+    }
+
+    @keyframes pulseRed {
+      0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.38); }
+      70% { box-shadow: 0 0 0 6px rgba(220, 38, 38, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+    }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); }
+      70% { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+
+    /* Print-Only Elements (Hidden on Screen) */
+    .print-header, .print-footer { display: none; }
+
+    /* App Layout */
+    .app-shell { display: flex; min-height: 100vh; align-items: flex-start; }
+
+    /* Apple Liquid Glass Floating Sidebar */
+    .sidebar {
+      width: 266px;
+      flex-shrink: 0;
+      margin: 14px 14px 14px 0;
+      height: calc(100vh - 28px);
+      position: sticky;
+      top: 14px;
+      z-index: 45;
+      border-radius: 24px;
+      background: linear-gradient(165deg, rgba(255, 255, 255, 0.78) 0%, rgba(240, 249, 255, 0.64) 54%, rgba(224, 242, 254, 0.56) 100%);
+      backdrop-filter: blur(28px) saturate(195%);
+      -webkit-backdrop-filter: blur(28px) saturate(195%);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow:
+        0 20px 48px rgba(11, 37, 58, 0.085),
+        0 4px 14px rgba(14, 165, 233, 0.06),
+        inset 0 1px 0 rgba(255, 255, 255, 0.98),
+        inset 0 -1px 0 rgba(186, 230, 253, 0.5);
+      color: var(--ocean-900);
+      padding: 18px 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      transition: width 280ms cubic-bezier(0.22, 1, 0.36, 1), padding 280ms cubic-bezier(0.22, 1, 0.36, 1);
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+    @media (prefers-reduced-transparency: reduce) {
+      .sidebar { background: #F8FBFF; backdrop-filter: none; -webkit-backdrop-filter: none; border-color: var(--border); }
+    }
+    .sidebar.collapsed { width: 82px; padding: 18px 11px 14px; }
+
+    .sidebar-brand {
+      display: flex; align-items: center; gap: 12px;
+      padding: 4px 6px 16px; margin-bottom: 6px;
+      border-bottom: 1px solid rgba(14, 165, 233, 0.13);
+      overflow: hidden;
+    }
+    .brand-mark {
+      width: 42px; height: 42px; border-radius: 13px; flex-shrink: 0;
+      background: linear-gradient(145deg, #0EA5E9 0%, #0284C7 55%, #0B253A 100%);
+      color: #FFFFFF;
+      display: inline-flex; align-items: center; justify-content: center;
+      box-shadow: 0 8px 18px rgba(2, 132, 199, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+    .brand-text strong { display: block; font-size: 18px; color: var(--ocean-900); letter-spacing: -0.01em; line-height: 1.2; font-weight: 700; }
+    .brand-text span { display: block; font-size: 12px; color: var(--sky-600); font-weight: 600; margin-top: 1px; }
+
+    .nav-section-label {
+      font-size: 11.5px; font-weight: 700; color: var(--ink-3);
+      padding: 6px 10px 4px; white-space: nowrap; overflow: hidden;
+    }
+    .sidebar.collapsed .brand-text,
+    .sidebar.collapsed .nav-section-label,
+    .sidebar.collapsed .nav-text,
+    .sidebar.collapsed .nav-end,
+    .sidebar.collapsed .dock-text { display: none; }
+    .sidebar.collapsed .sidebar-brand { justify-content: center; padding-inline: 0; }
+
+    .nav-item {
+      width: 100%; min-height: 46px; padding: 7px 9px; border-radius: 14px;
+      border: 1px solid transparent; background: transparent; color: var(--ink-2);
+      font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: space-between;
+      cursor: pointer; transition: all var(--transition); text-align: right; position: relative;
+    }
+    .sidebar.collapsed .nav-item { justify-content: center; padding: 7px; }
+    .nav-item:hover {
+      background: rgba(255, 255, 255, 0.65);
+      border-color: rgba(255, 255, 255, 0.85);
+      color: var(--ocean-900);
+      transform: translateX(-2px);
+      box-shadow: 0 4px 12px rgba(11, 37, 58, 0.04);
+    }
+    .nav-item.active {
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--ocean-900);
+      font-weight: 700;
+      border-color: rgba(186, 230, 253, 0.95);
+      box-shadow: 0 8px 20px rgba(2, 132, 199, 0.12), inset 0 1px 0 #FFFFFF;
+    }
+    .nav-item.active::before {
+      content: ''; position: absolute; right: 3px; top: 10px; bottom: 10px; width: 3.5px;
+      border-radius: 4px; background: linear-gradient(180deg, var(--sky-400), var(--sky-600));
+    }
+    .nav-start { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .nav-squircle {
+      width: 32px; height: 32px; border-radius: 9px; flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(226, 232, 240, 0.85);
+      color: var(--sky-600);
+      box-shadow: 0 2px 6px rgba(11, 37, 58, 0.05);
+      transition: all var(--transition);
+    }
+    .nav-squircle.sq-sky { background: linear-gradient(145deg, #E0F2FE, #BAE6FD); color: #0284C7; border-color: #BAE6FD; }
+    .nav-squircle.sq-teal { background: linear-gradient(145deg, #CCFBF1, #99F6E4); color: #0D9488; border-color: #99F6E4; }
+    .nav-squircle.sq-amber { background: linear-gradient(145deg, #FEF3C7, #FDE68A); color: #D97706; border-color: #FDE68A; }
+    .nav-squircle.sq-violet { background: linear-gradient(145deg, #F3E8FF, #E9D5FF); color: #7C3AED; border-color: #E9D5FF; }
+    .nav-item.active .nav-squircle {
+      background: linear-gradient(135deg, #0EA5E9 0%, #0284C7 100%);
+      color: #FFFFFF; border-color: transparent;
+      box-shadow: 0 4px 12px rgba(14, 165, 233, 0.32);
+    }
+    .nav-end { display: flex; align-items: center; gap: 6px; }
+    .nav-badge {
+      padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      background: #ECFDF5; color: #059669; border: 1px solid #A7F3D0; font-variant-numeric: tabular-nums;
+    }
+    .nav-badge.warn { background: #FEF3C7; color: #B45309; border: 1px solid #FDE68A; }
+
+    .sidebar-spacer { flex: 1; min-height: 12px; }
+    .sidebar-dock {
+      margin-top: 8px; padding: 10px 11px; border-radius: 15px;
+      background: rgba(255, 255, 255, 0.62); border: 1px solid rgba(255, 255, 255, 0.88);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 12.5px; font-weight: 600; color: var(--ink-2);
+    }
+    .sidebar.collapsed .sidebar-dock { justify-content: center; padding: 10px 6px; }
+    .dock-online { display: inline-flex; align-items: center; gap: 8px; }
+    .status-dot { width: 8.5px; height: 8.5px; border-radius: 50%; background: var(--emerald-600); animation: pulseRing 2.5s infinite; flex-shrink: 0; }
+    .dock-collapse-btn {
+      width: 30px; height: 30px; border-radius: 9px; border: 1px solid rgba(203, 213, 225, 0.75);
+      background: rgba(255, 255, 255, 0.9); color: var(--ocean-900);
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+      transition: all var(--transition);
+    }
+    .dock-collapse-btn:hover { background: var(--sky-soft); color: var(--sky-600); border-color: #BAE6FD; }
+    .sidebar.collapsed .dock-collapse-btn svg { transform: rotate(180deg); }
+
+    /* Workspace Column */
+    .workspace-wrap { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+
+    /* Frosted Glass Topbar */
+    .topbar {
+      position: sticky; top: 14px; z-index: 35; height: 64px;
+      margin: 14px 20px 0;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 8px 24px rgba(11, 37, 58, 0.055), inset 0 1px 0 #FFFFFF;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 20px;
+    }
+    .topbar-start { display: flex; align-items: center; gap: 12px; }
+    .sidebar-toggle {
+      width: 40px; height: 40px; border-radius: 11px; border: 1px solid var(--border);
+      background: var(--card); color: var(--ink-2);
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+      transition: all var(--transition);
+    }
+    .sidebar-toggle:hover { background: var(--sky-soft); color: var(--sky-600); border-color: #BAE6FD; }
+
+    .breadcrumb { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--ink-3); }
+    .breadcrumb a { color: var(--ink-2); font-weight: 600; transition: color var(--transition); }
+    .breadcrumb a:hover { color: var(--sky-600); }
+    .breadcrumb strong { color: var(--ocean-900); font-weight: 700; }
+
+    .topbar-end { display: flex; align-items: center; gap: 10px; }
+    .back-btn {
+      height: 40px; padding: 0 15px; border-radius: 11px; border: 1px solid var(--border);
+      background: var(--card); color: var(--ocean-900); font-size: 13.5px; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 7px; cursor: pointer; transition: all var(--transition);
+    }
+    .back-btn:hover { background: var(--sky-soft); border-color: #BAE6FD; color: var(--sky-600); }
+
+    .profile-trigger {
+      height: 42px; padding: 4px 7px 4px 13px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--card); display: inline-flex; align-items: center; gap: 9px;
+    }
+    .profile-avatar {
+      width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, var(--ocean-900), var(--sky-600));
+      color: #fff; font-weight: 700; font-size: 13.5px; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .profile-meta { text-align: right; line-height: 1.25; }
+    .profile-meta strong { display: block; font-size: 13.5px; color: var(--ink); }
+    .profile-meta span { display: block; font-size: 11.5px; color: var(--sky-600); font-weight: 600; }
+
+    /* Main Area */
+    .main {
+      flex: 1; padding: 18px 20px 34px; max-width: 1560px; margin: 0 auto; width: 100%;
+      display: flex; flex-direction: column; gap: 18px; min-width: 0;
+    }
+
+    /* Luminous Filter Header Card */
+    .filter-card {
+      background: linear-gradient(125deg, #FFFFFF 0%, #F0F9FF 72%, #E0F2FE 100%);
+      border: 1px solid #BAE6FD;
+      border-radius: var(--radius-lg);
+      padding: 20px 24px;
+      box-shadow: var(--shadow-sm);
+    }
+    .page-head {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 14px; margin-bottom: 16px;
+    }
+    .page-title-wrap { display: flex; align-items: center; gap: 12px; }
+    .page-title-icon {
+      width: 44px; height: 44px; border-radius: 13px;
+      background: linear-gradient(135deg, var(--ocean-900), var(--sky-600));
+      color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25); flex-shrink: 0;
+    }
+    .page-head h1 { font-size: 20px; font-weight: 700; color: var(--ocean-900); line-height: 1.3; }
+    .page-head .sub-meta { font-size: 13.5px; color: var(--ink-2); font-weight: 500; margin-top: 2px; }
+
+    .head-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .view-switcher {
+      display: inline-flex; padding: 4px; border-radius: 11px;
+      background: rgba(11, 37, 58, 0.08); border: 1px solid rgba(11, 37, 58, 0.09); gap: 3px;
+    }
+    .view-btn {
+      padding: 7px 16px; border: none; border-radius: 8px; background: transparent;
+      color: var(--ocean-900); font-size: 12.5px; font-weight: 600; cursor: pointer;
+      transition: all var(--transition);
+    }
+    .view-btn.active {
+      background: var(--ocean-900); color: #FFFFFF;
+      box-shadow: 0 3px 10px rgba(11, 37, 58, 0.22);
+    }
+    .day-pill {
+      padding: 6px 13px; border-radius: 999px; background: #FFFFFF; color: var(--ocean-900);
+      border: 1px solid #BAE6FD; font-size: 12px; font-weight: 700;
+      font-variant-numeric: tabular-nums; box-shadow: var(--shadow-xs);
+    }
+    .btn-print {
+      height: 36px; padding: 0 14px; border-radius: 10px;
+      border: 1px solid #BAE6FD; background: #FFFFFF; color: var(--ocean-900);
+      font-size: 12.5px; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 7px;
+      box-shadow: var(--shadow-xs); transition: all var(--transition);
+    }
+    .btn-print:hover {
+      background: var(--ocean-900); color: #FFFFFF; border-color: var(--ocean-900);
+      transform: translateY(-1px); box-shadow: var(--shadow-sm);
+    }
+
+    .filters-grid {
+      display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) auto; gap: 10px; align-items: end;
+      background: rgba(255, 255, 255, 0.88); border: 1px solid rgba(226, 232, 240, 0.9);
+      border-radius: var(--radius-md); padding: 12px 14px;
+    }
+    .field label { display: block; font-size: 12px; font-weight: 700; color: var(--ink-2); margin-bottom: 5px; }
+    .field select, .field input {
+      width: 100%; height: 40px; padding: 0 12px; border-radius: 9px;
+      border: 1px solid var(--border); background: #F8FAFC; color: var(--ink); font-size: 13.5px;
+      transition: all var(--transition);
+    }
+    .field select:focus, .field input:focus {
+      background: #FFFFFF; border-color: var(--sky-500); box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.14);
+    }
+    .field select:disabled { opacity: 0.48; cursor: not-allowed; }
+
+    .btn-apply {
+      height: 38px; padding: 0 20px; border-radius: 9px; border: none;
+      background: linear-gradient(135deg, var(--ocean-900) 0%, var(--sky-600) 100%);
+      color: #fff; font-size: 13px; font-weight: 700;
+      cursor: pointer; transition: all var(--transition);
+      display: inline-flex; align-items: center; gap: 7px;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.24);
+    }
+    .btn-apply:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(2, 132, 199, 0.34); }
+    .btn-apply:active { transform: scale(0.98); }
+
+    /* Unified 7-Metric Strip with Interactive "Needs Substitute" Filter */
+    .kpi-strip {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm); display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); overflow: hidden;
+    }
+    .kpi-cell {
+      padding: 13px 15px; border-left: 1px solid var(--border);
+      display: flex; flex-direction: column; justify-content: center;
+      position: relative; transition: background var(--transition);
+      text-align: right; background: transparent; border-top: none; border-right: none; border-bottom: none;
+    }
+    .kpi-cell:last-child { border-left: none; }
+    .kpi-cell:hover { background: #F8FAFC; }
+    .kpi-cell .k-label { font-size: 12px; font-weight: 600; color: var(--ink-2); display: flex; align-items: center; gap: 5px; }
+    .kpi-cell .k-val {
+      font-size: 22px; font-weight: 700; color: var(--ocean-900);
+      font-variant-numeric: tabular-nums; margin-top: 2px;
+    }
+    .kpi-cell .k-val.ok { color: var(--emerald-600); }
+    .kpi-cell .k-val.sky { color: var(--sky-600); }
+    .kpi-cell .k-val.danger { color: var(--crimson-600); }
+    .kpi-cell .k-val.gold { color: var(--gold-600); }
+
+    .kpi-action {
+      cursor: pointer;
+      background: linear-gradient(135deg, #FFF5F5 0%, #FEF2F2 100%);
+      border-right: 2px solid #FECACA;
+    }
+    .kpi-action:hover { background: #FEE2E2; }
+    .kpi-action.filter-active {
+      background: linear-gradient(135deg, #DC2626 0%, #B91C1C 100%);
+      color: #FFFFFF;
+    }
+    .kpi-action.filter-active .k-label,
+    .kpi-action.filter-active .k-val,
+    .kpi-action.filter-active .k-hint { color: #FFFFFF !important; }
+    .kpi-action.all-covered {
+      background: linear-gradient(135deg, #ECFDF5 0%, #F0FDF4 100%);
+      border-right-color: #A7F3D0;
+    }
+    .kpi-action.all-covered .k-val { color: var(--emerald-600); }
+    .kpi-dot-alert {
+      width: 7px; height: 7px; border-radius: 50%; background: var(--crimson-600);
+      display: inline-block; animation: pulseRed 2s infinite;
+    }
+    .kpi-action.all-covered .kpi-dot-alert { background: var(--emerald-600); animation: none; }
+    .kpi-action.filter-active .kpi-dot-alert { background: #FFFFFF; animation: none; }
+    .k-hint { font-size: 10px; color: var(--crimson-600); font-weight: 600; margin-top: 1px; }
+    .kpi-action.all-covered .k-hint { color: var(--emerald-600); }
+
+    /* Legend Bar */
+    .legend-bar {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+      padding: 10px 18px; border-bottom: 1px solid var(--border); background: #FAFDFE; font-size: 12px; color: var(--ink-2);
+    }
+    .legend-items { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .legend-chip { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+    .legend-swatch { width: 10px; height: 10px; border-radius: 3px; }
+
+    /* Matrix Card */
+    .matrix-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm); overflow: hidden;
+    }
+    .matrix-scroll { overflow-x: auto; }
+    .timetable { width: 100%; border-collapse: collapse; min-width: 1420px; table-layout: fixed; }
+    .timetable.weekly { min-width: 960px; }
+    .timetable th {
+      background: #F8FAFC; color: var(--ink-2); font-size: 13px; font-weight: 700;
+      padding: 13px 8px; border-bottom: 1px solid var(--border); border-left: 1px solid var(--border);
+      text-align: center;
+    }
+    .timetable th.teacher-col {
+      width: 215px; text-align: right; padding-right: 16px;
+      position: sticky; right: 0; background: #F8FAFC; z-index: 6;
+      color: var(--ocean-900);
+    }
+    .timetable th.period-active {
+      background: var(--sky-soft); color: var(--sky-600); border-bottom-color: var(--sky-500);
+    }
+    .timetable td {
+      padding: 7px; border-bottom: 1px solid var(--border); border-left: 1px solid #F1F5F9;
+      vertical-align: top; height: 156px;
+    }
+    .timetable.weekly td { height: 114px; padding: 9px; }
+    .timetable td.teacher-cell {
+      position: sticky; right: 0; background: var(--card); z-index: 5; vertical-align: middle;
+      padding: 12px 15px; font-weight: 700; font-size: 14px; color: var(--ocean-900);
+      border-left: 1px solid var(--border);
+      box-shadow: -4px 0 10px rgba(11, 37, 58, 0.03);
+    }
+    .timetable tr:hover td.teacher-cell { background: #F8FAFC; }
+    .teacher-badge-row { display: flex; align-items: center; gap: 9px; }
+    .teacher-initial {
+      width: 32px; height: 32px; border-radius: 9px; flex-shrink: 0;
+      background: var(--sky-soft); color: var(--sky-600);
+      font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .teacher-initial.abs-init { background: var(--crimson-soft); color: var(--crimson-600); }
+    .teacher-sub { display: block; font-size: 12px; font-weight: 500; color: var(--ink-3); margin-top: 2px; }
+    .teacher-abs-tag {
+      display: inline-flex; align-items: center; gap: 4px; margin-top: 4px;
+      padding: 1px 7px; border-radius: 999px; font-size: 10px; font-weight: 700;
+      background: var(--crimson-soft); color: var(--crimson-600); border: 1px solid #FECACA;
+    }
+    .period-dim { opacity: 0.22; filter: grayscale(0.5); }
+
+    /* Sleek Diagonal Corner Ribbon (Takes Zero Vertical Space) */
+    .corner-ribbon {
+      position: absolute;
+      top: 10px;
+      left: -26px;
+      width: 86px;
+      padding: 2px 0;
+      text-align: center;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      color: #FFFFFF;
+      transform: rotate(-45deg);
+      z-index: 3;
+      pointer-events: none;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
+    }
+    .corner-ribbon.absent { background: linear-gradient(135deg, #DC2626, #B91C1C); }
+    .corner-ribbon.subbed { background: linear-gradient(135deg, #059669, #0D9488); }
+
+    /* 3-Zone Interactive Lesson Slot */
+    .lesson-slot {
+      --mx: 50%; --my: 50%;
+      width: 100%; height: 100%; padding: 8px 9px; border-radius: 10px;
+      border: 1px solid var(--border); border-right: 3.5px solid var(--sky-500);
+      background: var(--card); text-align: right;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 4px;
+      cursor: pointer; position: relative; overflow: hidden;
+      box-shadow: var(--shadow-xs);
+      transition: border-color var(--transition), box-shadow var(--transition), transform var(--transition);
+    }
+    .lesson-slot.warn-slot { border-right-color: var(--gold-600); }
+    .lesson-slot.teal-slot { border-right-color: var(--teal-600); }
+    .lesson-slot.is-absent {
+      border-color: #FECACA;
+      border-right-color: var(--crimson-600);
+      background: linear-gradient(155deg, #FFFFFF 55%, #FFF5F5 100%);
+    }
+    .lesson-slot.has-sub {
+      border-color: #99F6E4;
+      border-right-color: var(--emerald-600);
+      background: linear-gradient(155deg, #FFFFFF 55%, #F0FDF9 100%);
+    }
+    .lesson-slot::after {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(150px circle at var(--mx) var(--my), rgba(14, 165, 233, 0.12), transparent 70%);
+      opacity: 0; transition: opacity 180ms ease; pointer-events: none;
+    }
+    .lesson-slot:hover::after { opacity: 1; }
+    .lesson-slot:hover { border-color: #7DD3FC; box-shadow: var(--shadow-sm); transform: translateY(-2px); }
+    .lesson-slot.is-absent:hover { border-color: #F87171; }
+    .lesson-slot.has-sub:hover { border-color: #34D399; }
+
+    .slot-time { font-size: 11px; font-weight: 600; color: var(--ink-3); font-variant-numeric: tabular-nums; padding-left: 24px; }
+
+    /* Zone 1: Subject Name Clickable Link -> Opens Subject Pulse Hub */
+    .slot-subj-link {
+      border: none; background: transparent; padding: 1px 0; text-align: right;
+      font-size: 13.5px; font-weight: 700; color: var(--ocean-900); line-height: 1.3;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 3px; width: fit-content; max-width: 100%;
+      border-radius: 4px; transition: color var(--transition); position: relative; z-index: 4;
+    }
+    .slot-subj-link:hover { color: var(--sky-600); text-decoration: underline; text-underline-offset: 3px; }
+    .slot-subj-link svg { opacity: 0.55; flex-shrink: 0; transition: transform var(--transition), opacity var(--transition); }
+    .slot-subj-link:hover svg { opacity: 1; transform: translateX(-2px); }
+
+    .slot-class { font-size: 12px; font-weight: 500; color: var(--ink-2); }
+
+    .slot-foot {
+      display: flex; align-items: center; justify-content: space-between; gap: 4px;
+      padding-top: 5px; border-top: 1px solid #F1F5F9; font-size: 11px; font-weight: 600; color: var(--ink-3);
+      font-variant-numeric: tabular-nums; position: relative; z-index: 4;
+    }
+    /* Zone 2: Clickable Prep Button -> Opens Lesson Preparation Modal */
+    .slot-prep-btn {
+      border: 1px solid #A7F3D0; background: var(--emerald-soft); color: var(--emerald-600);
+      padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 3px;
+      transition: all var(--transition); flex-shrink: 0;
+    }
+    .slot-prep-btn:hover { background: var(--emerald-600); color: #FFFFFF; border-color: var(--emerald-600); }
+
+    .slot-metrics-mini { display: flex; align-items: center; gap: 5px; }
+    .slot-inter { color: var(--sky-600); font-weight: 700; }
+    .slot-abs-warn {
+      color: var(--crimson-600); background: var(--crimson-soft);
+      padding: 1px 5px; border-radius: 999px; font-weight: 700;
+    }
+    .slot-assign-cta {
+      display: flex; align-items: center; justify-content: center; gap: 4px;
+      padding: 4px 8px; border-radius: 7px; font-size: 10.5px; font-weight: 700;
+      background: linear-gradient(135deg, #DC2626, #B91C1C); color: #FFFFFF;
+      width: 100%; white-space: nowrap; box-shadow: 0 2px 6px rgba(220, 38, 38, 0.22);
+      margin-top: 3px; position: relative; z-index: 4;
+    }
+    .slot-sub-name {
+      display: flex; align-items: center; justify-content: center; gap: 4px;
+      padding: 4px 8px; border-radius: 7px; font-size: 10.5px; font-weight: 700;
+      background: var(--emerald-soft); border: 1px solid #A7F3D0; color: var(--emerald-600);
+      width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      margin-top: 3px; position: relative; z-index: 4;
+    }
+
+    /* Interactive Weekly Day Summary Slot */
+    .week-slot {
+      --mx: 50%; --my: 50%;
+      width: 100%; height: 100%; padding: 11px 13px; border-radius: 12px;
+      border: 1px solid var(--border); border-right: 3.5px solid var(--ocean-900);
+      background: linear-gradient(145deg, #FFFFFF 0%, #F8FAFC 100%);
+      text-align: right; display: flex; flex-direction: column; justify-content: space-between;
+      cursor: pointer; position: relative; overflow: hidden;
+      box-shadow: var(--shadow-xs);
+      transition: all var(--transition);
+    }
+    .week-slot.is-absent { border-color: #FECACA; border-right-color: var(--crimson-600); background: linear-gradient(155deg, #FFFFFF 55%, #FFF5F5 100%); }
+    .week-slot.has-sub { border-color: #99F6E4; border-right-color: var(--emerald-600); background: linear-gradient(155deg, #FFFFFF 55%, #F0FDF9 100%); }
+    .week-slot::after {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(180px circle at var(--mx) var(--my), rgba(14, 165, 233, 0.15), transparent 72%);
+      opacity: 0; transition: opacity 180ms ease; pointer-events: none;
+    }
+    .week-slot:hover::after { opacity: 1; }
+    .week-slot:hover {
+      border-color: #7DD3FC; border-right-color: var(--sky-500);
+      box-shadow: var(--shadow-sm); transform: translateY(-2px);
+    }
+    .week-slot-top { display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 700; color: var(--ocean-900); padding-left: 26px; }
+    .week-prep-pill {
+      padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 700;
+      background: var(--emerald-soft); color: var(--emerald-600);
+    }
+    .week-slot-meta { font-size: 11px; color: var(--ink-2); display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .week-jump { color: var(--sky-600); font-weight: 700; font-size: 11px; }
+
+    .empty-slot { height: 100%; display: flex; align-items: center; justify-content: center; color: #CBD5E1; font-size: 13px; }
+
+    /* Slide-Over Lesson & Substitute Drawer */
+    .drawer-backdrop {
+      position: fixed; inset: 0; background: rgba(7, 25, 41, 0.44); backdrop-filter: blur(4px);
+      z-index: 90; opacity: 0; pointer-events: none; transition: opacity 220ms ease;
+    }
+    .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+    .drawer {
+      position: fixed; top: 0; bottom: 0; left: 0; width: 440px; max-width: 94vw;
+      background: var(--card); border-right: 1px solid var(--border); box-shadow: var(--shadow-lg);
+      z-index: 100; transform: translateX(-100%);
+      transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex; flex-direction: column;
+    }
+    .drawer.open { transform: translateX(0); }
+    .drawer-header {
+      padding: 18px 20px; background: linear-gradient(135deg, var(--ocean-900), var(--ocean-800));
+      color: #FFFFFF; display: flex; align-items: center; justify-content: space-between;
+    }
+    .drawer-close {
+      width: 34px; height: 34px; border-radius: 9px; border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.1); color: #FFFFFF;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+      transition: background var(--transition);
+    }
+    .drawer-close:hover { background: rgba(255,255,255,0.2); }
+    .drawer-body { padding: 18px 20px; flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+
+    .drawer-alert {
+      padding: 12px 14px; border-radius: 12px; font-size: 12.5px;
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+    }
+    .drawer-alert.absent { background: var(--crimson-soft); border: 1px solid #FECACA; color: #991B1B; }
+    .drawer-alert.subbed { background: var(--emerald-soft); border: 1px solid #A7F3D0; color: #065F46; }
+    .drawer-alert strong { display: block; font-size: 13px; margin-bottom: 2px; }
+
+    .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .detail-box {
+      padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: #F8FAFC;
+    }
+    .detail-box strong { display: block; font-size: 11px; color: var(--ink-3); margin-bottom: 2px; }
+    .detail-box span { font-size: 12.5px; font-weight: 700; color: var(--ocean-900); }
+
+    /* Smart Substitute Picker */
+    .sub-section {
+      border-top: 1px solid var(--border); padding-top: 14px; margin-top: 2px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .sub-sec-head { display: flex; align-items: center; justify-content: space-between; }
+    .sub-sec-head h3 { font-size: 13.5px; font-weight: 700; color: var(--ocean-900); }
+    .sub-sec-head span { font-size: 11px; color: var(--sky-600); font-weight: 600; }
+
+    .sub-note-input {
+      width: 100%; height: 38px; padding: 0 12px; border-radius: 9px;
+      border: 1px solid var(--border); background: #F8FAFC; font-size: 12.5px; color: var(--ink);
+    }
+    .sub-note-input:focus { background: #FFFFFF; border-color: var(--sky-500); box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.14); }
+
+    .sub-list { display: flex; flex-direction: column; gap: 8px; }
+    .sub-candidate {
+      padding: 11px 13px; border-radius: 11px; border: 1px solid var(--border); background: #FFFFFF;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      transition: all var(--transition);
+    }
+    .sub-candidate:hover { border-color: #7DD3FC; background: #F8FAFC; }
+    .sub-candidate.recommended { border-color: #BAE6FD; background: #F0F9FF; }
+    .sub-candidate.busy { opacity: 0.55; background: #F8FAFC; }
+    .sub-cand-info strong { display: block; font-size: 13px; color: var(--ocean-900); }
+    .sub-cand-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 3px; font-size: 11px; color: var(--ink-2); }
+    .tag-pill { padding: 1px 7px; border-radius: 999px; font-size: 10px; font-weight: 700; }
+    .tag-pill.match { background: var(--sky-soft); color: var(--sky-600); }
+    .tag-pill.free { background: var(--emerald-soft); color: var(--emerald-600); }
+    .tag-pill.busy { background: var(--muted); color: var(--ink-3); }
+
+    .btn-assign {
+      height: 32px; padding: 0 12px; border-radius: 8px; border: none; flex-shrink: 0;
+      background: linear-gradient(135deg, var(--ocean-900), var(--sky-600));
+      color: #FFFFFF; font-size: 11.5px; font-weight: 700; cursor: pointer; transition: all var(--transition);
+    }
+    .btn-assign:hover { transform: translateY(-1px); box-shadow: 0 4px 10px rgba(2, 132, 199, 0.25); }
+    .btn-assign:disabled { background: var(--muted); color: var(--ink-3); cursor: not-allowed; transform: none; box-shadow: none; }
+
+    .btn-outline-danger {
+      height: 32px; padding: 0 11px; border-radius: 8px; border: 1px solid #FECACA;
+      background: #FFFFFF; color: var(--crimson-600); font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+    .btn-outline-danger:hover { background: var(--crimson-soft); }
+
+    .sim-box {
+      padding: 11px 13px; border-radius: 10px; border: 1px dashed #CBD5E1; background: #F8FAFC;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--ink-2);
+    }
+    .btn-sim {
+      height: 31px; padding: 0 11px; border-radius: 8px; border: 1px solid var(--border);
+      background: #FFFFFF; color: var(--ocean-900); font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+    .btn-sim:hover { background: var(--sky-soft); border-color: #7DD3FC; color: var(--sky-600); }
+
+    .drawer-footer { padding: 14px 20px; border-top: 1px solid var(--border); display: flex; gap: 10px; }
+    .btn-primary {
+      flex: 1; height: 40px; border-radius: 10px; border: none;
+      background: linear-gradient(135deg, var(--ocean-900), var(--sky-600));
+      color: #fff; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .btn-secondary {
+      height: 40px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card); color: var(--ink); font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+
+    /* Executive Modals (Subject Pulse Hub & Lesson Preparation Viewer) */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(7, 25, 41, 0.54); backdrop-filter: blur(5px);
+      z-index: 105; display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-dialog {
+      background: var(--card); border-radius: var(--radius-lg); border: 1px solid var(--border);
+      box-shadow: var(--shadow-lg); width: 100%; max-height: 90vh;
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .modal-dialog.wide { max-width: 880px; }
+    .modal-dialog.medium { max-width: 720px; }
+
+    .modal-head {
+      padding: 18px 22px; background: linear-gradient(135deg, var(--ocean-900) 0%, var(--ocean-800) 100%);
+      color: #FFFFFF; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .modal-head h2 { font-size: 16.5px; font-weight: 700; line-height: 1.3; }
+    .modal-head p { font-size: 12px; color: #7DD3FC; margin-top: 2px; }
+    .modal-head-actions { display: flex; align-items: center; gap: 8px; }
+    .modal-head-btn {
+      height: 34px; padding: 0 12px; border-radius: 9px; border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.12); color: #FFFFFF; font-size: 12px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: background var(--transition);
+    }
+    .modal-head-btn:hover { background: rgba(255,255,255,0.24); }
+
+    .modal-body { padding: 20px 22px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 16px; }
+    .modal-foot { padding: 14px 22px; border-top: 1px solid var(--border); background: #F8FAFC; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+
+    /* Subject Pulse Hub Components */
+    .pulse-progress-card {
+      padding: 15px 18px; border-radius: 14px;
+      background: linear-gradient(125deg, #F0F9FF 0%, #E0F2FE 100%);
+      border: 1px solid #BAE6FD;
+    }
+    .pulse-progress-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .pulse-progress-top strong { font-size: 13.5px; color: var(--ocean-900); }
+    .pulse-progress-top span { font-size: 15px; font-weight: 700; color: var(--sky-600); font-variant-numeric: tabular-nums; }
+    .progress-rail { height: 9px; border-radius: 999px; background: rgba(255,255,255,0.85); overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--ocean-900), var(--sky-500)); }
+
+    .pulse-kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .pulse-kpi {
+      padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); background: #FFFFFF;
+      box-shadow: var(--shadow-xs);
+    }
+    .pulse-kpi .pk-l { font-size: 11px; color: var(--ink-3); font-weight: 600; }
+    .pulse-kpi .pk-v { font-size: 20px; font-weight: 700; color: var(--ocean-900); margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .pulse-kpi .pk-s { font-size: 10.5px; color: var(--emerald-600); font-weight: 600; }
+
+    .pulse-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .pulse-box {
+      padding: 14px 16px; border-radius: 12px; border: 1px solid var(--border); background: #F8FAFC;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .pulse-box h4 { font-size: 13px; font-weight: 700; color: var(--ocean-900); }
+    .pulse-row { display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; padding: 6px 0; border-bottom: 1px dashed #E2E8F0; }
+    .pulse-row:last-child { border-bottom: none; }
+    .pulse-alert-strip {
+      padding: 11px 14px; border-radius: 11px; background: var(--gold-soft); border: 1px solid #FDE68A;
+      color: #92400E; font-size: 12.5px; font-weight: 600; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+
+    /* Lesson Preparation Sheet Viewer Components (Matches Legacy ShareEdu Structure Cleanly) */
+    .modal-table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 12px; }
+    .prep-meta-table { width: 100%; min-width: 480px; border-collapse: collapse; font-size: 12.5px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+    .prep-meta-table th { background: #F0F9FF; color: var(--ocean-900); padding: 8px 12px; text-align: right; font-weight: 700; border-bottom: 1px solid #BAE6FD; }
+    .prep-meta-table td { padding: 8px 12px; border-bottom: 1px solid #F1F5F9; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .prep-meta-table tr:last-child td { border-bottom: none; }
+
+    .prep-cards-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .prep-info-card {
+      padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); background: #F8FAFC;
+    }
+    .prep-info-card label { display: block; font-size: 11px; font-weight: 700; color: var(--sky-600); margin-bottom: 4px; }
+    .prep-info-card p { font-size: 12.5px; color: var(--ink); line-height: 1.5; }
+
+    .thinking-tags { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .thinking-chip {
+      padding: 5px 11px; border-radius: 999px; background: var(--sky-soft); border: 1px solid #BAE6FD;
+      font-size: 12px; font-weight: 600; color: var(--ocean-900);
+    }
+    .thinking-chip span { color: var(--sky-600); font-weight: 700; margin-left: 4px; }
+
+    .prep-obj-table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 12.5px; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+    .prep-obj-table th { background: var(--ocean-900); color: #FFFFFF; padding: 10px 12px; text-align: right; font-weight: 700; font-size: 12px; }
+    .prep-obj-table td { padding: 11px 12px; border-bottom: 1px solid var(--border); border-left: 1px solid #F1F5F9; vertical-align: top; line-height: 1.55; color: var(--ink); }
+    .prep-obj-table tr:nth-child(even) td { background: #FAFDFE; }
+    .prep-obj-table tr:last-child td { border-bottom: none; }
+
+    .prep-notes-box {
+      padding: 14px 16px; border-radius: 12px; border: 1px solid #BAE6FD; background: #F8FBFF;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .prep-note-item {
+      padding: 10px 13px; border-radius: 10px; background: #FFFFFF; border: 1px solid var(--border);
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+    }
+    .prep-note-item strong { display: block; font-size: 12.5px; color: var(--ocean-900); }
+    .prep-note-item p { font-size: 12.5px; color: var(--ink-2); margin-top: 2px; }
+    .seen-badge {
+      padding: 2px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 700;
+      background: var(--emerald-soft); color: var(--emerald-600); white-space: nowrap; flex-shrink: 0;
+    }
+    .note-compose { display: flex; gap: 8px; }
+    .note-compose input {
+      flex: 1; height: 38px; padding: 0 12px; border-radius: 9px;
+      border: 1px solid var(--border); background: #FFFFFF; font-size: 12.5px;
+    }
+
+    .toast {
+      position: fixed; bottom: 24px; left: 24px; background: var(--ocean-900); color: #FFFFFF;
+      padding: 11px 18px; border-radius: 12px; font-size: 13px; font-weight: 600;
+      box-shadow: var(--shadow-lg); border: 1px solid rgba(56, 189, 248, 0.35);
+      transform: translateY(16px); opacity: 0; pointer-events: none;
+      transition: all 240ms cubic-bezier(0.22, 1, 0.36, 1); z-index: 150;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    .sidebar-backdrop { display: none; position: fixed; inset: 0; background: rgba(7, 25, 41, 0.45); backdrop-filter: blur(2px); z-index: 55; }
+    .sidebar-backdrop.open { display: block; }
+    @media (max-width: 1280px) {
+      .kpi-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .kpi-cell { border-bottom: 1px solid var(--border); }
+      .filters-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 860px) {
+      .topbar { margin: 10px 12px 0; top: 10px; padding: 0 14px; }
+      .sidebar {
+        position: fixed; top: 10px; right: 10px; bottom: 10px; margin: 0;
+        height: calc(100vh - 20px); z-index: 60;
+        background: rgba(255, 255, 255, 0.90);
+        transform: translateX(0); transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .sidebar.collapsed { transform: translateX(calc(100% + 24px)); width: 266px; }
+      .main { padding: 14px 12px 26px; }
+      .breadcrumb { display: none; }
+      .pulse-kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .pulse-two-col, .prep-cards-grid { grid-template-columns: 1fr; }
+      .timetable th.teacher-col { width: 132px; padding-right: 10px; }
+      .timetable td.teacher-cell { padding: 8px 10px; font-size: 12.5px; }
+    }
+    @media (max-width: 560px) {
+      .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .filters-grid { grid-template-columns: 1fr; }
+      .profile-meta, .teacher-initial, .back-btn span { display: none; }
+      .timetable th.teacher-col { width: 118px; }
+      .modal-backdrop { padding: 10px; }
+      .modal-body { padding: 14px; }
+    }
+
+    /* ============================================================
+       EXECUTIVE A4 LANDSCAPE PRINT STYLESHEET (Zero Server Load)
+       Fixes all 4 legacy print flaws: fits all 9 periods cleanly!
+       ============================================================ */
+    @page {
+      size: A4 landscape;
+      margin: 9mm;
+    }
+    @media print {
+      body { background: #FFFFFF !important; color: #000000 !important; font-size: 11px !important; }
+      .sidebar, .topbar, .filter-card, .legend-bar, .drawer, .drawer-backdrop, .modal-backdrop, .toast { display: none !important; }
+      .app-shell, .workspace-wrap, .main { display: block !important; padding: 0 !important; margin: 0 !important; max-width: 100% !important; width: 100% !important; }
+
+      .print-header {
+        display: flex !important; align-items: center; justify-content: space-between;
+        border-bottom: 2px solid #0B253A; padding-bottom: 8px; margin-bottom: 10px;
+      }
+      .print-header h2 { font-size: 15px; color: #0B253A; }
+      .print-header p { font-size: 11px; color: #475569; margin-top: 2px; }
+      .print-meta-box { text-align: left; font-size: 10.5px; color: #334155; line-height: 1.5; }
+
+      .kpi-strip {
+        display: grid !important; grid-template-columns: repeat(7, 1fr) !important;
+        border: 1px solid #CBD5E1 !important; border-radius: 6px !important;
+        box-shadow: none !important; margin-bottom: 10px !important; background: #FFFFFF !important;
+      }
+      .kpi-cell, .kpi-action {
+        padding: 6px 8px !important; background: #FFFFFF !important;
+        border-left: 1px solid #CBD5E1 !important; border-right: none !important;
+      }
+      .kpi-cell .k-label { font-size: 9.5px !important; color: #475569 !important; }
+      .kpi-cell .k-val { font-size: 14px !important; margin-top: 1px !important; }
+      .k-hint, .kpi-dot-alert { display: none !important; }
+
+      .matrix-card { border: 1px solid #94A3B8 !important; border-radius: 6px !important; box-shadow: none !important; overflow: visible !important; }
+      .matrix-scroll { overflow: visible !important; }
+      .timetable { width: 100% !important; min-width: 0 !important; table-layout: fixed !important; }
+      .timetable thead { display: table-header-group !important; }
+      .timetable tr { break-inside: avoid !important; page-break-inside: avoid !important; }
+      .timetable th { padding: 6px 4px !important; font-size: 10px !important; background: #F1F5F9 !important; color: #0F172A !important; border: 1px solid #CBD5E1 !important; position: static !important; }
+      .timetable th.teacher-col { width: 130px !important; }
+      .timetable td { padding: 4px !important; height: auto !important; border: 1px solid #CBD5E1 !important; position: static !important; }
+      .timetable td.teacher-cell { padding: 6px !important; font-size: 10.5px !important; box-shadow: none !important; }
+      .teacher-initial { display: none !important; }
+
+      .lesson-slot, .week-slot {
+        padding: 4px 5px !important; border-radius: 4px !important; box-shadow: none !important;
+        min-height: 62px !important; gap: 2px !important;
+      }
+      .lesson-slot::after, .week-slot::after { display: none !important; }
+      .slot-time { font-size: 8.5px !important; padding-left: 14px !important; }
+      .slot-subj-link { font-size: 10px !important; }
+      .slot-subj-link svg { display: none !important; }
+      .slot-class { font-size: 9px !important; }
+      .slot-foot { padding-top: 3px !important; font-size: 8.5px !important; }
+      .slot-prep-btn { padding: 1px 4px !important; font-size: 8px !important; }
+      .corner-ribbon { top: 6px !important; left: -28px !important; font-size: 8px !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .lesson-slot.is-absent, .lesson-slot.has-sub, .slot-assign-cta, .slot-sub-name { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+      .print-footer {
+        display: flex !important; align-items: center; justify-content: space-between;
+        margin-top: 14px; padding-top: 8px; border-top: 1px solid #CBD5E1;
+        font-size: 10.5px; color: #334155;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+  <div class="app-shell">
+    <!-- Apple Liquid Glass Floating Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="القائمة الرئيسية">
+      <div class="sidebar-brand">
+        <a href="index.html" class="brand-mark" aria-label="ShareEdu">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+        </a>
+        <div class="brand-text"><strong>ShareEdu</strong><span>بوابة الإشراف التربوي</span></div>
+      </div>
+
+      <div class="nav-section-label">الأقسام الرئيسية</div>
+      <a href="index.html" class="nav-item" title="لوحة المشرف">
+        <span class="nav-start">
+          <span class="nav-squircle sq-sky"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>
+          <span class="nav-text">لوحة المشرف</span>
+        </span>
+      </a>
+      <a href="schedule.html?view=day" class="nav-item active" title="الجدول التفاعلي">
+        <span class="nav-start">
+          <span class="nav-squircle sq-amber"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg></span>
+          <span class="nav-text">الجدول التفاعلي والبدلاء</span>
+        </span>
+        <span class="nav-end"><span class="nav-badge">حي</span></span>
+      </a>
+      <button class="nav-item" type="button" title="معاينة الإدخالات">
+        <span class="nav-start">
+          <span class="nav-squircle sq-teal"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></span>
+          <span class="nav-text">معاينة الإدخالات</span>
+        </span>
+        <span class="nav-end"><span class="nav-badge warn">8</span></span>
+      </button>
+      <button class="nav-item" type="button" title="التقارير الإحصائية">
+        <span class="nav-start">
+          <span class="nav-squircle sq-violet"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg></span>
+          <span class="nav-text">التقارير الإحصائية</span>
+        </span>
+      </button>
+
+      <div class="sidebar-spacer"></div>
+      <div class="sidebar-dock">
+        <span class="dock-online"><span class="status-dot"></span><span class="dock-text">متصل • الأسبوع 14</span></span>
+        <button class="dock-collapse-btn" id="dockCollapseBtn" type="button" aria-label="طي أو توسيع القائمة" title="طي أو توسيع القائمة">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Workspace Column -->
+    <div class="workspace-wrap">
+      <header class="topbar">
+        <div class="topbar-start">
+          <button class="sidebar-toggle" id="sidebarToggle" type="button" aria-label="طي أو توسيع القائمة الجانبية" aria-expanded="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+          <nav class="breadcrumb" aria-label="مسار الصفحة">
+            <a href="index.html">الإشراف التربوي</a>
+            <span>/</span>
+            <strong>الجدول التفاعلي وحصص الانتظار</strong>
+          </nav>
+        </div>
+        <div class="topbar-end">
+          <a href="index.html" class="back-btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg><span>العودة للوحة الرئيسية</span></a>
+          <div class="profile-trigger"><span class="profile-avatar">أ</span><span class="profile-meta"><strong>أنور محمد</strong><span>مشرف تربوي</span></span></div>
+        </div>
+      </header>
+
+      <main class="main">
+        <!-- Official Print-Only Header (A4 Landscape) -->
+        <div class="print-header">
+          <div>
+            <h2 id="printTitle">ShareEdu — الجدول التفاعلي للمعلمين وحصص الانتظار</h2>
+            <p id="printSub">الفصل الدراسي الأول • الأسبوع الثالث عشر</p>
+          </div>
+          <div class="print-meta-box">
+            <div><strong>المشرف التربوي:</strong> أ. أنور محمد حسين الجمل</div>
+            <div><strong>تاريخ الطباعة:</strong> <span id="printDateStamp"></span></div>
+          </div>
+        </div>
+
+        <!-- Luminous Filter Header -->
+        <section class="filter-card gs-reveal">
+          <div class="page-head">
+            <div class="page-title-wrap">
+              <span class="page-title-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg></span>
+              <div>
+                <h1 id="pageTitle">الجدول التفاعلي للمعلمين التابعين</h1>
+                <div class="sub-meta">اضغط على اسم المادة لـ "نبض المادة"، أو على "تحضير ✓" لمعاينة التحضير، أو على الخلية لإسناد بديل</div>
+              </div>
+            </div>
+            <div class="head-controls">
+              <div class="view-switcher" role="tablist" aria-label="نمط العرض">
+                <button class="view-btn active" type="button" data-view="day" role="tab" aria-selected="true">عرض اليوم</button>
+                <button class="view-btn" type="button" data-view="week" role="tab" aria-selected="false">عرض الأسبوع</button>
+              </div>
+              <span class="day-pill" id="dayLabel">يوم: 30/11/2026</span>
+              <button class="btn-print" id="printScheduleBtn" type="button" title="طباعة الجدول بالكامل بصيغة A4 أفقية أو حفظه كـ PDF">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+                <span>طباعة / PDF</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="filters-grid">
+            <div class="field"><label for="termSel">الفصل الدراسي</label><select id="termSel"><option value="1">الفصل الدراسي الأول</option><option value="2">الفصل الدراسي الثاني</option></select></div>
+            <div class="field"><label for="weekSel">الأسبوع</label><select id="weekSel"><option value="13">الثالث عشر (11/29 : 12/03)</option><option value="14">الرابع عشر (12/06 : 12/10)</option></select></div>
+            <div class="field"><label for="daySel">اليوم</label><select id="daySel"><option value="2026-11-29">الأحد — 29/11/2026</option><option value="2026-11-30" selected>الإثنين — 30/11/2026</option><option value="2026-12-01">الثلاثاء — 01/12/2026</option><option value="2026-12-02">الأربعاء — 02/12/2026</option><option value="2026-12-03">الخميس — 03/12/2026</option></select></div>
+            <div class="field"><label for="periodSel">الحصة</label><select id="periodSel"><option value="all">كل الحصص (1 - 9)</option><option value="1">الحصة 1</option><option value="2">الحصة 2</option><option value="3">الحصة 3</option><option value="4">الحصة 4</option><option value="5">الحصة 5</option><option value="6">الحصة 6</option><option value="7">الحصة 7</option><option value="8">الحصة 8</option><option value="9">الحصة 9</option></select></div>
+            <div class="field"><label for="teacherFilter">بحث بالمعلم</label><input type="search" id="teacherFilter" placeholder="اسم المعلم..." /></div>
+            <button class="btn-apply" id="applyBtn" type="button">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+              <span>عرض</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Unified 7-Metric Animated Strip -->
+        <section class="kpi-strip gs-reveal" aria-label="إحصائيات الجدول">
+          <button class="kpi-cell kpi-action" id="needsSubFilterBtn" type="button" aria-pressed="false" title="اضغط لتصفية الحصص التي تحتاج معلماً بديلاً">
+            <div class="k-label"><span class="kpi-dot-alert"></span><span>حصص بلا بديل</span></div>
+            <div class="k-val danger" id="kpiNeedsSub">0</div>
+            <div class="k-hint" id="needsSubHint">اضغط للتصفية</div>
+          </button>
+          <div class="kpi-cell"><div class="k-label">إجمالي النصاب</div><div class="k-val" id="kpiQuota">0</div></div>
+          <div class="kpi-cell"><div class="k-label">تحضير الدروس</div><div class="k-val ok" id="kpiPrep">0</div></div>
+          <div class="kpi-cell"><div class="k-label">الإدارة الإلكترونية</div><div class="k-val sky" id="kpiAdmin">0</div></div>
+          <div class="kpi-cell"><div class="k-label">غيابات الطلاب</div><div class="k-val danger" id="kpiAbsence">0</div></div>
+          <div class="kpi-cell"><div class="k-label">واجبات لم تنجز</div><div class="k-val gold" id="kpiHw">0</div></div>
+          <div class="kpi-cell"><div class="k-label">تفاعلات الطلاب</div><div class="k-val sky" id="kpiInteract">0</div></div>
+        </section>
+
+        <!-- Timetable Matrix -->
+        <section class="matrix-card gs-reveal" aria-label="مصفوفة الحصص">
+          <div class="legend-bar">
+            <div class="legend-items">
+              <span class="legend-chip"><span class="legend-swatch" style="background:var(--crimson-600);"></span>شريط "غائب": معلم غائب بلا بديل</span>
+              <span class="legend-chip"><span class="legend-swatch" style="background:var(--emerald-600);"></span>شريط "بديل ✓": تم إسناد بديل</span>
+              <span class="legend-chip"><span class="legend-swatch" style="background:var(--sky-500);"></span>اضغط على <u>اسم المادة</u> لنبض المادة • وعلى <strong>تحضير ✓</strong> لمعاينة التحضير</span>
+            </div>
+          </div>
+          <div class="matrix-scroll">
+            <table class="timetable" id="matrixTable">
+              <thead id="matrixHead"></thead>
+              <tbody id="matrixBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Official Print-Only Footer -->
+        <div class="print-footer">
+          <div>توقيع المشرف التربوي: ................................................</div>
+          <div>اعتماد إدارة المدرسة: ................................................</div>
+          <div>منصة ShareEdu للإشراف التربوي</div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Slide-over Lesson & Substitute Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer" id="lessonDrawer" aria-hidden="true">
+    <div class="drawer-header">
+      <div><strong id="dTeacher" style="display:block; font-size:15px;">المعلم</strong><span id="dMeta" style="font-size:12px; color:#7DD3FC;">تفاصيل الحصة</span></div>
+      <button class="drawer-close" id="drawerClose" type="button" aria-label="إغلاق"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+    <div class="drawer-footer">
+      <button class="btn-primary" type="button" id="drawerOpenPrepBtn">معاينة تحضير الدرس</button>
+      <button class="btn-secondary" type="button" id="drawerCancelBtn">إغلاق</button>
+    </div>
+  </aside>
+
+  <!-- Modal 1: Subject & Class Pulse Hub (#subjectModal) -->
+  <div class="modal-backdrop" id="subjectModal" role="dialog" aria-modal="true" aria-labelledby="subjModalTitle">
+    <div class="modal-dialog medium">
+      <div class="modal-head">
+        <div>
+          <h2 id="subjModalTitle">نبض المادة والفصل</h2>
+          <p id="subjModalSub">ملخص المنهج، الواجبات، ومستوى طلاب الفصل</p>
+        </div>
+        <div class="modal-head-actions">
+          <button class="drawer-close" id="subjModalClose" type="button" aria-label="إغلاق"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+        </div>
+      </div>
+      <div class="modal-body" id="subjModalBody"></div>
+      <div class="modal-foot">
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn-assign" style="height:36px; padding:0 16px;" type="button" id="subjToPrepBtn">فتح تحضير هذا الدرس</button>
+          <button class="btn-sim" style="height:36px; padding:0 14px;" type="button" id="subjPlanBtn">معاينة الخطة الأسبوعية</button>
+        </div>
+        <button class="btn-secondary" style="height:36px;" type="button" id="subjModalClose2">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: Full Lesson Preparation Viewer (#prepModal) -->
+  <div class="modal-backdrop" id="prepModal" role="dialog" aria-modal="true" aria-labelledby="prepModalTitle">
+    <div class="modal-dialog wide">
+      <div class="modal-head">
+        <div>
+          <h2 id="prepModalTitle">تحضير الدرس</h2>
+          <p id="prepModalSub">معاينة التحضير الإلكتروني وملاحظات الإشراف التربوي</p>
+        </div>
+        <div class="modal-head-actions">
+          <button class="modal-head-btn" id="printPrepBtn" type="button">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+            <span>طباعة التحضير</span>
+          </button>
+          <button class="drawer-close" id="prepModalClose" type="button" aria-label="إغلاق"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+        </div>
+      </div>
+      <div class="modal-body" id="prepModalBody"></div>
+      <div class="modal-foot">
+        <span style="font-size:12px; color:var(--ink-3);">موثّق إلكترونياً في نظام ShareEdu • جميع الملاحظات تصل للمعلم فوراً</span>
+        <button class="btn-secondary" style="height:36px;" type="button" id="prepModalClose2">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    function loadScript(localSrc, cdnSrc) {
+      return new Promise(resolve => {
+        const s = document.createElement('script');
+        s.src = localSrc;
+        s.onload = resolve;
+        s.onerror = () => {
+          const fb = document.createElement('script');
+          fb.src = cdnSrc;
+          fb.onload = resolve;
+          fb.onerror = resolve;
+          document.head.appendChild(fb);
+        };
+        document.head.appendChild(s);
+      });
+    }
+
+    const weekDays = [
+      { key: '2026-11-29', name: 'الأحد', short: '29/11' },
+      { key: '2026-11-30', name: 'الإثنين', short: '30/11' },
+      { key: '2026-12-01', name: 'الثلاثاء', short: '01/12' },
+      { key: '2026-12-02', name: 'الأربعاء', short: '02/12' },
+      { key: '2026-12-03', name: 'الخميس', short: '03/12' }
+    ];
+
+    const schoolTeachersPool = [
+      { name: 'جواد ماجد أحمد الحداد', short: 'أ. جواد الحداد', specialty: 'تقنية رقمية', baseLoad: 4 },
+      { name: 'حسن عبدالدايم حسن محمد', short: 'أ. حسن عبدالدايم', specialty: 'ICT', baseLoad: 5 },
+      { name: 'رانيا مصلح عطاالله الحربي', short: 'أ. رانيا الحربي', specialty: 'الحاسب الآلي', baseLoad: 3 },
+      { name: 'سعيد محمد سعيد القحطاني', short: 'أ. سعيد القحطاني', specialty: 'الحاسب الآلي', baseLoad: 5 },
+      { name: 'خالد فهد العتيبي', short: 'أ. خالد العتيبي', specialty: 'الحاسب الآلي', baseLoad: 2 },
+      { name: 'عبدالرحمن ناصر الشهري', short: 'أ. عبدالرحمن الشهري', specialty: 'تقنية رقمية', baseLoad: 2 },
+      { name: 'فهد سلطان الدوسري', short: 'أ. فهد الدوسري', specialty: 'الأمن السيبراني', baseLoad: 3 },
+      { name: 'نورة سعد الغامدي', short: 'أ. نورة الغامدي', specialty: 'الحاسب الآلي', baseLoad: 1 }
+    ];
+
+    // Rich Subject & Class Pulse Data
+    const subjectPulseBySubj = {
+      'الأمن السيبراني': {
+        progress: 86, currentLesson: 'التشفير في الأمن السيبراني', nextLesson: 'البروتوكولات الآمنة (HTTPS / TLS)',
+        avgGrade: '91%', hwCount: 6, hwSubmitRate: '94%', quizzes: 3, qBank: 48,
+        alert: 'طالبان بحاجة لمتابعة في الواجب الخامس (مقارنة التشفير المتماثل وغير المتماثل).'
+      },
+      'تقنية رقمية (1-1)': {
+        progress: 82, currentLesson: 'أساسيات البرمجة بلغة Python', nextLesson: 'الحلقات التكرارية والدوال',
+        avgGrade: '88%', hwCount: 8, hwSubmitRate: '89%', quizzes: 4, qBank: 62,
+        alert: 'جميع الواجبات مصححة وموثقة ضمن الخطة الأسبوعية.'
+      },
+      'ICT': {
+        progress: 78, currentLesson: 'Spreadsheet Formulas & Data Charts', nextLesson: 'Database Queries & Reports',
+        avgGrade: '85%', hwCount: 5, hwSubmitRate: '84%', quizzes: 2, qBank: 35,
+        alert: 'معدل تفاعل الطلاب منخفض نسبياً اليوم — يُنصح بإضافة نشاط تفاعلي قصير.'
+      },
+      'الحاسب الآلي': {
+        progress: 90, currentLesson: 'تصميم العروض التفاعلية والوسائط المتعددة', nextLesson: 'التنسيق المتقدم وإدراج الجداول',
+        avgGrade: '93%', hwCount: 7, hwSubmitRate: '96%', quizzes: 3, qBank: 54,
+        alert: 'أداء متميز للفصل مع التزام كامل بتسليم أوراق العمل.'
+      }
+    };
+
+    // Rich Lesson Preparation Data (Matches Legacy ShareEdu Structure from Screenshot 3)
+    const lessonPrepBySubj = {
+      'الأمن السيبراني': {
+        title: 'التشفير في الأمن السيبراني',
+        scheduleRows: [
+          { fasl: 'الثالث الثانوي/4', date1: '11/29/2026', p1: 2, date2: '11/30/2026', p2: 3 },
+          { fasl: 'الثالث الثانوي/5', date1: '12/01/2026', p1: 2, date2: '12/02/2026', p2: 5 }
+        ],
+        tool: 'عرض تقديمي تفاعلي، شاشة عرض ذكية، وبيئة بايثون (Python) لتنفيذ خوارزميات التشفير.',
+        strategy: 'التعلم القائم على الاستقصاء، حل المشكلات، والتطبيق العملي للخوارزميات.',
+        priorLearning: 'استرجاع مفاهيم أمن المعلومات وأهمية حماية البيانات أثناء التخزين والنقل عبر الشبكات غير الآمنة.',
+        thinking: { keys: 'الدمج', lenses: 'عدسة القرار', habits: '', philosophy: '' },
+        objectives: [
+          {
+            obj: 'أن يوضح الطالب مفهوم علم التشفير وعمليتي التشفير وفك التشفير ودوره في تحقيق السرية والمصادقة والسلامة وعدم الإنكار.',
+            proc: 'النشاط الاستهلالي: طرح تساؤل حول كيفية إرسال بيانات حساسة عبر شبكة عامة دون إمكانية قراءتها أو التلاعب بها للوصول إلى مفهوم التشفير.',
+            eval: 'تقويم الهدف الأول: سؤال مباشر لتوضيح الفرق بين التشفير وفك التشفير وذكر خاصية واحدة من خصائص أمن البيانات التي يدعمها التشفير.'
+          },
+          {
+            obj: 'أن يميز الطالب بين تشفير المفتاح المتماثل وتشفير المفتاح غير المتماثل ودوال الاختزال من حيث الآلية والمزايا والقيود.',
+            proc: 'نشاط العرض والمناقشة الموجهة: استخدام إطار التدفق والعمليات لشرح دورة التشفير وتطبيقاته (المراسلة الآمنة، البريد الإلكتروني، HTTPS).',
+            eval: 'تقويم الهدف الثاني: جدول أو أسئلة صواب وخطأ للمقارنة بين تشفير المفتاح المتماثل، المفتاح غير المتماثل، ودوال الاختزال.'
+          }
+        ],
+        homework: 'ورقة عمل (5): تطبيق عملي لتشفير نص باستخدام مفتاح متماثل في Python.',
+        optionalActivity: 'بحث مختصر حول استخدام التشفير في التطبيقات البنكية بالمملكة.',
+        attachment: 'CyberSecurity_Encryption_Lesson5.pdf',
+        notes: [
+          { author: 'مشرف تربوي: أ. أنور محمد حسين الجمل', date: '29/11/2026', text: 'تحضير متميز وربط رائع بالتطبيق العملي في بيئة Python.', seen: true }
+        ]
+      },
+      'تقنية رقمية (1-1)': {
+        title: 'أساسيات البرمجة والمتغيرات في Python',
+        scheduleRows: [
+          { fasl: 'الأول الثانوي/3', date1: '11/30/2026', p1: 2, date2: '12/01/2026', p2: 1 },
+          { fasl: 'الأول الثانوي/5', date1: '11/30/2026', p1: 5, date2: '12/02/2026', p2: 4 }
+        ],
+        tool: 'معمل الحاسب، محرر Python IDLE، وعرض شرائح تفاعلي.',
+        strategy: 'التعلم التعاوني والتعلم بالمشاريع المصغرة.',
+        priorLearning: 'مراجعة الخوارزميات والمخططات الانسيابية للمسائل الحسابية البسيطة.',
+        thinking: { keys: 'التحليل', lenses: 'عدسة الخطوات', habits: 'التفكير بمرونة', philosophy: '' },
+        objectives: [
+          {
+            obj: 'أن ينشئ الطالب المتغيرات بأنواع البيانات الأساسية (نصي، عددي، منطقي) بطريقة صحيحة.',
+            proc: 'تطبيق عملي موجه لكتابة برنامج يحسب متوسط درجات الطالب باستخدام متغيرات واضحة.',
+            eval: 'اختبار قصير عملي: تصحيح 3 أخطاء شائعة في تسمية المتغيرات.'
+          },
+          {
+            obj: 'أن يستخدم الطالب جمل الإدخال والإخراج للتفاعل مع المستخدم.',
+            proc: 'تكليف ثنائي لبناء برنامج ترحيبي يستقبل اسم الطالب وعمره ويطبع بطاقة تعريفية.',
+            eval: 'مراجعة مخرجات البرنامج على أجهزة الطلاب داخل المعمل.'
+          }
+        ],
+        homework: 'حل تمرين الكتاب ص 74 ورفع الكود عبر المنصة.',
+        optionalActivity: 'إضافة تنسيق ألوان لمخرجات البرنامج.',
+        attachment: 'DigitalTech_Python_Vars.pptx',
+        notes: [
+          { author: 'مشرف تربوي: أ. أنور محمد حسين الجمل', date: '30/11/2026', text: 'أحسنت في تفعيل التطبيق الثنائي داخل المعمل.', seen: true }
+        ]
+      },
+      'ICT': {
+        title: 'Spreadsheet Formulas & Data Visualization',
+        scheduleRows: [
+          { fasl: 'Grade 8/A', date1: '11/30/2026', p1: 1, date2: '12/01/2026', p2: 5 },
+          { fasl: 'Grade 8/B', date1: '11/30/2026', p1: 2, date2: '12/03/2026', p2: 6 }
+        ],
+        tool: 'Smartboard, Microsoft Excel / Google Sheets Lab Workstations.',
+        strategy: 'Guided Discovery & Hands-on Lab Practice.',
+        priorLearning: 'Reviewing cell references (A1, B2) and basic data entry formatting.',
+        thinking: { keys: 'التصنيف', lenses: 'عدسة البيانات', habits: '', philosophy: '' },
+        objectives: [
+          {
+            obj: 'Apply SUM, AVERAGE, and MAX functions accurately on a real student dataset.',
+            proc: 'Live demonstration followed by individual lab exercise on a sample sales table.',
+            eval: 'Inspecting formula bar accuracy on 5 random student workstations.'
+          }
+        ],
+        homework: 'Create a 5-row budget sheet with SUM and a Pie Chart.',
+        optionalActivity: 'Apply conditional formatting to highlight values above average.',
+        attachment: 'ICT_Grade8_Excel_Lab.xlsx',
+        notes: []
+      },
+      'الحاسب الآلي': {
+        title: 'تصميم العروض التقديمية وإدراج الوسائط',
+        scheduleRows: [
+          { fasl: 'الخامس الابتدائي/1', date1: '11/30/2026', p1: 1, date2: '12/02/2026', p2: 3 },
+          { fasl: 'السادس الابتدائي/4', date1: '11/30/2026', p1: 7, date2: '12/03/2026', p2: 2 }
+        ],
+        tool: 'برنامج العروض التقديمية (PowerPoint)، جهاز العرض، وبطاقات النشاط.',
+        strategy: 'العصف الذهني والتعلم بالنمذجة.',
+        priorLearning: 'فتح ملف جديد وتنسيق النصوص والألوان في الشريحة الأولى.',
+        thinking: { keys: 'الإبداع', lenses: 'عدسة التصميم', habits: '', philosophy: '' },
+        objectives: [
+          {
+            obj: 'أن يدرج الطالب صوراً وأشكالاً توضيحية متناسقة داخل الشرائح.',
+            proc: 'عرض نموذج لشريحة مرتبة وأخرى مزدحمة واستنتاج معايير التصميم الجيد.',
+            eval: 'تقييم شريحة الطالب وفق بطاقة الملاحظة (3 معايير).'
+          }
+        ],
+        homework: 'إعداد عرض من 3 شرائح عن "مدرستي" ورفعه في قسم الواجبات.',
+        optionalActivity: 'إضافة حركة انتقالية ناعمة بين الشرائح.',
+        attachment: 'Computer_Slides_Activity.pdf',
+        notes: [
+          { author: 'مشرف تربوي: أ. أنور محمد حسين الجمل', date: '29/11/2026', text: 'توزيع ممتاز للوقت وتوظيف واضح لمعايير التصميم.', seen: true }
+        ]
+      }
+    };
+
+    const scheduleByDay = {
+      '2026-11-29': {
+        label: 'الأحد 29/11/2026',
+        kpis: { quota: 28, prep: 26, admin: 12, absence: 33, hw: 1, interact: 79 },
+        rows: [
+          { teacher: 'جواد ماجد أحمد الحداد', lessons: { 1: { time: '07:30 - 08:10', subj: 'تقنية رقمية (1-1)', cls: 'الأول الثانوي/1', prep: 'مكتمل', verified: true, abs: 1, inter: 14 }, 4: { time: '09:45 - 10:25', subj: 'الأمن السيبراني', cls: 'الثالث الثانوي/2', prep: 'مكتمل', verified: true, abs: 2, inter: 11 } } },
+          { teacher: 'حسن عبدالدايم حسن محمد', lessons: { 3: { time: '09:00 - 09:40', subj: 'ICT', cls: 'Grade 7/B', prep: 'مكتمل', verified: true, abs: 0, inter: 8 }, 6: { time: '11:40 - 12:20', subj: 'ICT', cls: 'Grade 8/A', prep: 'مكتمل', verified: true, abs: 2, inter: 5 } } },
+          { teacher: 'رانيا مصلح عطاالله الحربي', lessons: { 2: { time: '08:15 - 08:55', subj: 'الحاسب الآلي', cls: 'الرابع الابتدائي بنات/1', prep: 'مكتمل', verified: true, abs: 3, inter: 15 }, 5: { time: '10:55 - 11:35', subj: 'الحاسب الآلي', cls: 'الخامس الابتدائي/2', prep: 'مكتمل', verified: true, abs: 1, inter: 17 } } },
+          { teacher: 'سعيد محمد سعيد القحطاني', lessons: { 4: { time: '09:45 - 10:25', subj: 'الحاسب الآلي', cls: 'السادس الابتدائي/3', prep: 'مكتمل', verified: true, abs: 2, inter: 24 }, 6: { time: '11:40 - 12:20', subj: 'الحاسب الآلي', cls: 'الخامس الابتدائي/3', prep: 'مكتمل', verified: true, abs: 0, inter: 23 } } }
+        ]
+      },
+      '2026-11-30': {
+        label: 'الإثنين 30/11/2026',
+        kpis: { quota: 35, prep: 30, admin: 16, absence: 64, hw: 0, interact: 93 },
+        rows: [
+          {
+            teacher: 'جواد ماجد أحمد الحداد',
+            lessons: {
+              2: { time: '08:15 - 08:55', subj: 'تقنية رقمية (1-1)', cls: 'الأول الثانوي/3', prep: 'مكتمل', verified: true, abs: 1, inter: 13 },
+              3: { time: '09:00 - 09:40', subj: 'الأمن السيبراني', cls: 'الثالث الثانوي/4', prep: 'مكتمل', verified: true, abs: 14, inter: 6 },
+              5: { time: '10:55 - 11:35', subj: 'تقنية رقمية (1-1)', cls: 'الأول الثانوي/5', prep: 'مكتمل', verified: true, abs: 0, inter: 19 },
+              7: { time: '12:25 - 13:05', subj: 'تقنية رقمية (1-1)', cls: 'الأول الثانوي/2', prep: 'مكتمل', verified: true, abs: 4, inter: 11, teacherAbsent: 'period', absReason: 'استئذان حصة (شؤون الموظفين)' }
+            }
+          },
+          {
+            teacher: 'حسن عبدالدايم حسن محمد',
+            lessons: {
+              1: { time: '07:30 - 08:10', subj: 'ICT', cls: 'Grade 8/A', prep: 'مكتمل', verified: true, abs: 1, inter: 0 },
+              2: { time: '08:15 - 08:55', subj: 'ICT', cls: 'Grade 8/B', prep: 'مكتمل', verified: true, abs: 1, inter: 0 },
+              3: { time: '09:00 - 09:40', subj: 'ICT', cls: 'Grade 9/A', prep: 'مكتمل', verified: true, abs: 1, inter: 0 },
+              7: { time: '12:25 - 13:05', subj: 'ICT', cls: 'Grade 5/B', prep: 'مكتمل', verified: true, abs: 1, inter: 0 },
+              8: { time: '13:10 - 13:45', subj: 'ICT', cls: 'Grade 6/B', prep: 'مكتمل', verified: true, abs: 1, inter: 0 }
+            }
+          },
+          {
+            teacher: 'رانيا مصلح عطاالله الحربي',
+            dayAbsent: true,
+            lessons: {
+              1: { time: '07:30 - 08:10', subj: 'الحاسب الآلي', cls: 'الخامس الابتدائي/1', prep: 'مكتمل', verified: true, abs: 5, inter: 12, teacherAbsent: 'full', absReason: 'غياب يوم كامل (البصمة / HR)', substitute: { name: 'نورة سعد الغامدي', short: 'أ. نورة الغامدي', note: 'استكمال نشاط الوحدة الثالثة' } },
+              3: { time: '09:00 - 09:40', subj: 'الحاسب الآلي', cls: 'الثاني الابتدائي بنات/1', prep: 'مكتمل', verified: true, abs: 4, inter: 8, teacherAbsent: 'full', absReason: 'غياب يوم كامل (البصمة / HR)' },
+              4: { time: '09:45 - 10:25', subj: 'الحاسب الآلي', cls: 'الثالث الابتدائي بنات/1', prep: 'مكتمل', verified: true, abs: 2, inter: 14, teacherAbsent: 'full', absReason: 'غياب يوم كامل (البصمة / HR)' }
+            }
+          },
+          {
+            teacher: 'سعيد محمد سعيد القحطاني',
+            lessons: {
+              2: { time: '07:55 - 08:34', subj: 'الحاسب الآلي', cls: 'الرابع الابتدائي/1', prep: 'مكتمل', verified: true, abs: 3, inter: 10 },
+              3: { time: '08:35 - 09:14', subj: 'الحاسب الآلي', cls: 'الخامس الابتدائي/4', prep: 'مكتمل', verified: true, abs: 2, inter: 9 },
+              6: { time: '10:58 - 11:33', subj: 'الحاسب الآلي', cls: 'الخامس الابتدائي/2', prep: 'مكتمل', verified: true, abs: 6, inter: 7 },
+              7: { time: '11:34 - 12:09', subj: 'الحاسب الآلي', cls: 'السادس الابتدائي/4', prep: 'مكتمل', verified: true, abs: 4, inter: 8 },
+              9: { time: '13:10 - 13:45', subj: 'الحاسب الآلي', cls: 'الخامس الابتدائي/1', prep: 'مكتمل', verified: true, abs: 4, inter: 6 }
+            }
+          }
+        ]
+      },
+      '2026-12-01': {
+        label: 'الثلاثاء 01/12/2026',
+        kpis: { quota: 32, prep: 29, admin: 14, absence: 41, hw: 2, interact: 108 },
+        rows: [
+          { teacher: 'جواد ماجد أحمد الحداد', lessons: { 1: { time: '07:30 - 08:10', subj: 'تقنية رقمية (1-1)', cls: 'الأول الثانوي/1', prep: 'مكتمل', verified: true, abs: 2, inter: 16 }, 4: { time: '09:45 - 10:25', subj: 'الأمن السيبراني', cls: 'الثالث الثانوي/2', prep: 'مكتمل', verified: true, abs: 3, inter: 14 }, 6: { time: '11:40 - 12:20', subj: 'تقنية رقمية (1-1)', cls: 'الأول الثانوي/4', prep: 'مكتمل', verified: true, abs: 1, inter: 18 } } },
+          { teacher: 'حسن عبدالدايم حسن محمد', lessons: { 2: { time: '08:15 - 08:55', subj: 'ICT', cls: 'Grade 7/A', prep: 'مكتمل', verified: true, abs: 0, inter: 9 }, 5: { time: '10:55 - 11:35', subj: 'ICT', cls: 'Grade 8/A', prep: 'مكتمل', verified: true, abs: 2, inter: 11, teacherAbsent: 'period', absReason: 'استئذان حصة (شؤون الموظفين)', substitute: { name: 'فهد سلطان الدوسري', short: 'أ. فهد الدوسري', note: 'مراجعة عملية' } } } },
+          { teacher: 'رانيا مصلح عطاالله الحربي', lessons: { 3: { time: '09:00 - 09:40', subj: 'الحاسب الآلي', cls: 'الخامس الابتدائي/2', prep: 'مكتمل', verified: true, abs: 2, inter: 14 } } },
+          { teacher: 'سعيد محمد سعيد القحطاني', lessons: { 1: { time: '07:30 - 08:10', subj: 'الحاسب الآلي', cls: 'الرابع الابتدائي/2', prep: 'مكتمل', verified: true, abs: 1, inter: 20 }, 3: { time: '09:00 - 09:40', subj: 'الحاسب الآلي', cls: 'السادس الابتدائي/1', prep: 'مكتمل', verified: true, abs: 2, inter: 20 } } }
+        ]
+      },
+      '2026-12-02': {
+        label: 'الأربعاء 02/12/2026',
+        kpis: { quota: 30, prep: 28, admin: 15, absence: 29, hw: 0, interact: 84 },
+        rows: [
+          { teacher: 'جواد ماجد أحمد الحداد', lessons: { 2: { time: '08:15 - 08:55', subj: 'تقنية رقمية (1-1)', cls: 'الأول الثانوي/2', prep: 'مكتمل', verified: true, abs: 1, inter: 12 }, 5: { time: '10:55 - 11:35', subj: 'الأمن السيبراني', cls: 'الثالث الثانوي/1', prep: 'مكتمل', verified: true, abs: 2, inter: 15 } } },
+          { teacher: 'حسن عبدالدايم حسن محمد', lessons: { 1: { time: '07:30 - 08:10', subj: 'ICT', cls: 'Grade 6/A', prep: 'مكتمل', verified: true, abs: 0, inter: 7 }, 4: { time: '09:45 - 10:25', subj: 'ICT', cls: 'Grade 9/B', prep: 'مكتمل', verified: true, abs: 1, inter: 9 } } },
+          { teacher: 'رانيا مصلح عطاالله الحربي', lessons: { 1: { time: '07:30 - 08:10', subj: 'الحاسب الآلي', cls: 'الثالث الابتدائي بنات/2', prep: 'مكتمل', verified: true, abs: 2, inter: 11 }, 6: { time: '11:40 - 12:20', subj: 'الحاسب الآلي', cls: 'الرابع الابتدائي بنات/1', prep: 'مكتمل', verified: true, abs: 1, inter: 13 } } },
+          { teacher: 'سعيد محمد سعيد القحطاني', lessons: { 3: { time: '09:00 - 09:40', subj: 'الحاسب الآلي', cls: 'الخامس الابتدائي/3', prep: 'مكتمل', verified: true, abs: 2, inter: 17, teacherAbsent: 'period', absReason: 'استئذان حصة (شؤون الموظفين)' } } }
+        ]
+      },
+      '2026-12-03': {
+        label: 'الخميس 03/12/2026',
+        kpis: { quota: 26, prep: 25, admin: 13, absence: 22, hw: 0, interact: 71 },
+        rows: [
+          { teacher: 'جواد ماجد أحمد الحداد', lessons: { 3: { time: '09:00 - 09:40', subj: 'تقنية رقمية (1-1)', cls: 'الأول الثانوي/4', prep: 'مكتمل', verified: true, abs: 1, inter: 14 } } },
+          { teacher: 'حسن عبدالدايم حسن محمد', lessons: { 2: { time: '08:15 - 08:55', subj: 'ICT', cls: 'Grade 5/A', prep: 'مكتمل', verified: true, abs: 0, inter: 10 }, 6: { time: '11:40 - 12:20', subj: 'ICT', cls: 'Grade 8/B', prep: 'مكتمل', verified: true, abs: 1, inter: 8 } } },
+          { teacher: 'رانيا مصلح عطاالله الحربي', lessons: { 4: { time: '09:45 - 10:25', subj: 'الحاسب الآلي', cls: 'الثاني الابتدائي بنات/2', prep: 'مكتمل', verified: true, abs: 2, inter: 15 } } },
+          { teacher: 'سعيد محمد سعيد القحطاني', lessons: { 2: { time: '08:15 - 08:55', subj: 'الحاسب الآلي', cls: 'السادس الابتدائي/2', prep: 'مكتمل', verified: true, abs: 1, inter: 24 } } }
+        ]
+      }
+    };
+
+    const teacherNames = ['جواد ماجد أحمد الحداد', 'حسن عبدالدايم حسن محمد', 'رانيا مصلح عطاالله الحربي', 'سعيد محمد سعيد القحطاني'];
+    const urlParams = new URLSearchParams(window.location.search);
+    let currentView = urlParams.get('view') === 'week' ? 'week' : 'day';
+    let onlyNeedsSub = false;
+    let activeCtx = null;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let toastTimer;
+
+    const daySel = document.getElementById('daySel');
+    const periodSel = document.getElementById('periodSel');
+    const teacherFilter = document.getElementById('teacherFilter');
+    const dayLabel = document.getElementById('dayLabel');
+    const pageTitle = document.getElementById('pageTitle');
+    const matrixTable = document.getElementById('matrixTable');
+    const matrixHead = document.getElementById('matrixHead');
+    const matrixBody = document.getElementById('matrixBody');
+    const needsSubFilterBtn = document.getElementById('needsSubFilterBtn');
+    const needsSubHint = document.getElementById('needsSubHint');
+    const toast = document.getElementById('toast');
+
+    function showToast(msg) {
+      toast.textContent = msg; toast.classList.add('show');
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove('show'), 2700);
+    }
+
+    function animateKpi(elId, targetVal) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      if (window.gsap && !reducedMotion) {
+        const startVal = Number(el.textContent) || 0;
+        const obj = { v: startVal };
+        gsap.to(obj, { v: targetVal, duration: 0.5, ease: 'power2.out', onUpdate: () => { el.textContent = Math.round(obj.v); } });
+      } else {
+        el.textContent = targetVal;
+      }
+    }
+
+    function bindSpotlight(selector) {
+      document.querySelectorAll(selector).forEach(el => {
+        el.addEventListener('mousemove', e => {
+          const r = el.getBoundingClientRect();
+          el.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+          el.style.setProperty('--my', (e.clientY - r.top) + 'px');
+        });
+      });
+    }
+
+    function countUnassignedAbsences(scopeDayKey = null) {
+      const keys = scopeDayKey ? [scopeDayKey] : weekDays.map(d => d.key);
+      let count = 0;
+      keys.forEach(k => {
+        scheduleByDay[k].rows.forEach(r => {
+          Object.values(r.lessons).forEach(l => {
+            if (l.teacherAbsent && !l.substitute) count++;
+          });
+        });
+      });
+      return count;
+    }
+
+    function getSmartSubstitutes(dayKey, period, originalTeacher, subj) {
+      const dayData = scheduleByDay[dayKey];
+      const busyTeachers = new Set();
+      dayData.rows.forEach(r => {
+        if (r.dayAbsent) busyTeachers.add(r.teacher);
+        const l = r.lessons[period];
+        if (l) {
+          if (!l.teacherAbsent) busyTeachers.add(r.teacher);
+          if (l.substitute) busyTeachers.add(l.substitute.name);
+        }
+      });
+
+      const subjKey = subj.includes('حاسب') || subj.includes('الحاسب') ? 'الحاسب الآلي'
+        : subj.includes('تقنية') ? 'تقنية رقمية'
+        : subj.includes('سيبراني') ? 'الأمن السيبراني' : 'ICT';
+
+      return schoolTeachersPool
+        .filter(t => t.name !== originalTeacher)
+        .map(t => {
+          const row = dayData.rows.find(r => r.teacher === t.name);
+          const isAbsentToday = row && row.dayAbsent;
+          const isBusy = busyTeachers.has(t.name) || isAbsentToday;
+          const sameSpec = t.specialty === subjKey;
+          const dailyLoad = row ? Object.keys(row.lessons).length : t.baseLoad;
+          return { ...t, isBusy, isAbsentToday, sameSpec, dailyLoad };
+        })
+        .sort((a, b) => {
+          if (a.isBusy !== b.isBusy) return a.isBusy ? 1 : -1;
+          if (a.sameSpec !== b.sameSpec) return a.sameSpec ? -1 : 1;
+          return a.dailyLoad - b.dailyLoad;
+        });
+    }
+
+    // ==================== MODAL 1: SUBJECT & CLASS PULSE HUB ====================
+    const subjectModal = document.getElementById('subjectModal');
+    function openSubjectModal(dayKey, teacher, period) {
+      const dayData = scheduleByDay[dayKey];
+      const row = dayData.rows.find(r => r.teacher === teacher);
+      if (!row || !row.lessons[period]) return;
+      const lesson = row.lessons[period];
+      activeCtx = { dayKey, teacher, period };
+
+      const pulse = subjectPulseBySubj[lesson.subj] || subjectPulseBySubj['الحاسب الآلي'];
+      document.getElementById('subjModalTitle').textContent = `${lesson.subj} — ${lesson.cls}`;
+      document.getElementById('subjModalSub').textContent = `المعلم: ${teacher} • الحصة ${period} (${lesson.time})`;
+
+      document.getElementById('subjModalBody').innerHTML = `
+        <div class="pulse-progress-card">
+          <div class="pulse-progress-top">
+            <strong>تقدم المنهج والخطة الأسبوعية (الأسبوع الثالث عشر)</strong>
+            <span>${pulse.progress}%</span>
+          </div>
+          <div class="progress-rail"><div class="progress-fill" style="width:${pulse.progress}%"></div></div>
+        </div>
+
+        <div class="pulse-kpi-grid">
+          <div class="pulse-kpi"><div class="pk-l">متوسط درجات الفصل</div><div class="pk-v">${pulse.avgGrade}</div><div class="pk-s">ممتاز</div></div>
+          <div class="pulse-kpi"><div class="pk-l">تسليم الواجبات</div><div class="pk-v">${pulse.hwSubmitRate}</div><div class="pk-s">${pulse.hwCount} واجبات مسندة</div></div>
+          <div class="pulse-kpi"><div class="pk-l">تفاعل اليوم</div><div class="pk-v">${lesson.inter}</div><div class="pk-s">مشاركة طلابية</div></div>
+          <div class="pulse-kpi"><div class="pk-l">بنك الأسئلة</div><div class="pk-v">${pulse.qBank}</div><div class="pk-s">${pulse.quizzes} اختبارات قصيرة</div></div>
+        </div>
+
+        <div class="pulse-two-col">
+          <div class="pulse-box">
+            <h4>مسار الدروس في الخطة</h4>
+            <div class="pulse-row"><span>الدرس الحالي</span><strong style="color:var(--ocean-900);">${pulse.currentLesson}</strong></div>
+            <div class="pulse-row"><span>الدرس القادم</span><strong style="color:var(--sky-600);">${pulse.nextLesson}</strong></div>
+          </div>
+          <div class="pulse-box">
+            <h4>حالة الحصة الحالية</h4>
+            <div class="pulse-row"><span>تحضير الدرس</span><strong style="color:var(--emerald-600);">${lesson.prep} ✓</strong></div>
+            <div class="pulse-row"><span>غياب طلاب الفصل</span><strong style="color:${lesson.abs > 3 ? 'var(--crimson-600)' : 'var(--ocean-900)'};">${lesson.abs} طلاب</strong></div>
+          </div>
+        </div>
+
+        <div class="pulse-alert-strip">
+          <span>مؤشر الإشراف السريع: ${pulse.alert}</span>
+        </div>
+      `;
+
+      subjectModal.classList.add('open');
+      if (window.gsap && !reducedMotion) {
+        gsap.fromTo('#subjectModal .modal-dialog', { y: 18, opacity: 0, scale: 0.97 }, { y: 0, opacity: 1, scale: 1, duration: 0.28, ease: 'power2.out', clearProps: 'transform,opacity' });
+      }
+    }
+    function closeSubjectModal() { subjectModal.classList.remove('open'); }
+    document.getElementById('subjModalClose').addEventListener('click', closeSubjectModal);
+    document.getElementById('subjModalClose2').addEventListener('click', closeSubjectModal);
+    subjectModal.addEventListener('click', e => { if (e.target === subjectModal) closeSubjectModal(); });
+    document.getElementById('subjToPrepBtn').addEventListener('click', () => {
+      closeSubjectModal();
+      if (activeCtx) openPrepModal(activeCtx.dayKey, activeCtx.teacher, activeCtx.period);
+    });
+    document.getElementById('subjPlanBtn').addEventListener('click', () => {
+      showToast('تم فتح ملخص الخطة الأسبوعية للمادة بنجاح');
+    });
+
+    // ==================== MODAL 2: FULL LESSON PREPARATION VIEWER ====================
+    const prepModal = document.getElementById('prepModal');
+    function openPrepModal(dayKey, teacher, period) {
+      const dayData = scheduleByDay[dayKey];
+      const row = dayData.rows.find(r => r.teacher === teacher);
+      if (!row || !row.lessons[period]) return;
+      const lesson = row.lessons[period];
+      activeCtx = { dayKey, teacher, period };
+
+      const prep = lessonPrepBySubj[lesson.subj] || lessonPrepBySubj['الحاسب الآلي'];
+      document.getElementById('prepModalTitle').textContent = `تحضير الدرس: ${prep.title}`;
+      document.getElementById('prepModalSub').textContent = `${lesson.subj} • ${lesson.cls} • المعلم: ${teacher}`;
+
+      const schedRowsHtml = prep.scheduleRows.map(sr => `
+        <tr>
+          <td><strong>${sr.fasl}</strong></td>
+          <td>${sr.date1}</td>
+          <td>الحصة ${sr.p1}</td>
+          <td>${sr.date2}</td>
+          <td>الحصة ${sr.p2}</td>
+        </tr>`).join('');
+
+      const thinkingItems = [
+        { k: 'مفاتيح التفكير', v: prep.thinking.keys },
+        { k: 'عدسات التفكير', v: prep.thinking.lenses },
+        { k: 'عادات العقل', v: prep.thinking.habits },
+        { k: 'فلسفة الأطفال', v: prep.thinking.philosophy }
+      ].filter(x => x.v);
+
+      const thinkingHtml = thinkingItems.length
+        ? `<div class="thinking-tags">${thinkingItems.map(t => `<span class="thinking-chip"><span>${t.k}:</span>${t.v}</span>`).join('')}</div>`
+        : '';
+
+      const objRowsHtml = prep.objectives.map(o => `
+        <tr>
+          <td>${o.obj}</td>
+          <td>${o.proc}</td>
+          <td>${o.eval}</td>
+        </tr>`).join('');
+
+      const notesHtml = prep.notes.length
+        ? prep.notes.map(n => `
+            <div class="prep-note-item">
+              <div>
+                <strong>${n.author} • <span style="font-weight:500; color:var(--ink-3);">${n.date}</span></strong>
+                <p>${n.text}</p>
+              </div>
+              <span class="seen-badge">${n.seen ? 'تم الاطلاع ✓' : 'جديدة'}</span>
+            </div>`).join('')
+        : '<div style="font-size:12px; color:var(--ink-3);">لا توجد ملاحظات مسجلة سابقاً على هذا التحضير.</div>';
+
+      document.getElementById('prepModalBody').innerHTML = `
+        <div class="modal-table-scroll">
+          <table class="prep-meta-table">
+            <thead><tr><th>الفصل</th><th>التاريخ (1)</th><th>الحصة</th><th>التاريخ (2)</th><th>الحصة</th></tr></thead>
+            <tbody>${schedRowsHtml}</tbody>
+          </table>
+        </div>
+
+        <div class="prep-cards-grid">
+          <div class="prep-info-card"><label>الأداة</label><p>${prep.tool}</p></div>
+          <div class="prep-info-card"><label>الإستراتيجية</label><p>${prep.strategy}</p></div>
+          <div class="prep-info-card"><label>التعليم القبلي</label><p>${prep.priorLearning}</p></div>
+        </div>
+
+        ${thinkingHtml}
+
+        <div class="modal-table-scroll">
+          <table class="prep-obj-table">
+            <thead><tr><th style="width:32%;">الأهداف</th><th style="width:36%;">الإجراءات والأنشطة</th><th style="width:32%;">تقويم تحقق الهدف</th></tr></thead>
+            <tbody>${objRowsHtml}</tbody>
+          </table>
+        </div>
+
+        <div class="pulse-two-col">
+          <div class="prep-info-card">
+            <label>الواجب / ورقة العمل</label>
+            <p>${prep.homework}</p>
+          </div>
+          <div class="prep-info-card" style="display:flex; flex-direction:column; justify-content:space-between; gap:8px;">
+            <div><label>النشاط الاختياري</label><p>${prep.optionalActivity}</p></div>
+            <div><button class="btn-sim" type="button" id="downloadPrepFileBtn">تحميل الملف المرفق (${prep.attachment})</button></div>
+          </div>
+        </div>
+
+        <div class="prep-notes-box">
+          <div style="display:flex; align-items:center; justify-content:space-between;">
+            <strong style="font-size:13.5px; color:var(--ocean-900);">ملاحظات الإشراف والإدارة</strong>
+            <span style="font-size:11px; color:var(--sky-600); font-weight:600;">${prep.notes.length} ملاحظات مسجلة</span>
+          </div>
+          <div id="prepNotesList" style="display:flex; flex-direction:column; gap:8px;">${notesHtml}</div>
+          <div class="note-compose">
+            <input type="text" id="newPrepNoteInput" placeholder="اكتب ملاحظة إشرافية جديدة للمعلم على هذا التحضير..." />
+            <button class="btn-assign" style="height:38px; padding:0 16px;" type="button" id="savePrepNoteBtn">تسجيل ملاحظة</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('downloadPrepFileBtn').addEventListener('click', () => {
+        showToast(`جاري تنزيل المرفق: ${prep.attachment}`);
+      });
+
+      document.getElementById('savePrepNoteBtn').addEventListener('click', () => {
+        const inp = document.getElementById('newPrepNoteInput');
+        const val = inp.value.trim();
+        if (!val) { showToast('يرجى كتابة نص الملاحظة أولاً'); return; }
+        prep.notes.unshift({
+          author: 'مشرف تربوي: أ. أنور محمد حسين الجمل',
+          date: '01/12/2026',
+          text: val,
+          seen: false
+        });
+        openPrepModal(dayKey, teacher, period);
+        showToast('تم تسجيل الملاحظة الإشرافية وإرسالها للمعلم بنجاح');
+      });
+
+      prepModal.classList.add('open');
+      if (window.gsap && !reducedMotion) {
+        gsap.fromTo('#prepModal .modal-dialog', { y: 18, opacity: 0, scale: 0.97 }, { y: 0, opacity: 1, scale: 1, duration: 0.28, ease: 'power2.out', clearProps: 'transform,opacity' });
+      }
+    }
+    function closePrepModal() { prepModal.classList.remove('open'); }
+    document.getElementById('prepModalClose').addEventListener('click', closePrepModal);
+    document.getElementById('prepModalClose2').addEventListener('click', closePrepModal);
+    prepModal.addEventListener('click', e => { if (e.target === prepModal) closePrepModal(); });
+    document.getElementById('printPrepBtn').addEventListener('click', () => {
+      showToast('جاري تجهيز نسخة الطباعة لتحضير الدرس...');
+      setTimeout(() => window.print(), 250);
+    });
+
+    // ==================== DRAWER: LESSON DETAILS & SMART SUBSTITUTE PICKER ====================
+    const drawer = document.getElementById('lessonDrawer');
+    const backdrop = document.getElementById('drawerBackdrop');
+
+    function openLessonDrawer(dayKey, teacher, period) {
+      const dayData = scheduleByDay[dayKey];
+      const row = dayData.rows.find(r => r.teacher === teacher);
+      if (!row || !row.lessons[period]) return;
+      const lesson = row.lessons[period];
+      activeCtx = { dayKey, teacher, period };
+
+      document.getElementById('dTeacher').textContent = teacher;
+      document.getElementById('dMeta').textContent = `${dayData.label} • الحصة ${period} (${lesson.time})`;
+
+      let statusBanner = '';
+      if (lesson.teacherAbsent && !lesson.substitute) {
+        statusBanner = `
+          <div class="drawer-alert absent">
+            <div>
+              <strong>المعلم غائب — الحصة بحاجة لمعلم بديل</strong>
+              <span>المصدر: ${lesson.absReason || 'شؤون الموظفين / البصمة'}</span>
+            </div>
+          </div>`;
+      } else if (lesson.teacherAbsent && lesson.substitute) {
+        statusBanner = `
+          <div class="drawer-alert subbed">
+            <div>
+              <strong>تم إسناد المعلم البديل: ${lesson.substitute.name}</strong>
+              <span>${lesson.substitute.note ? 'ملاحظة: ' + lesson.substitute.note : 'تم التغطية بنجاح'}</span>
+            </div>
+            <button class="btn-outline-danger" type="button" id="removeSubBtn">إلغاء البديل</button>
+          </div>`;
+      }
+
+      let subPickerHtml = '';
+      if (lesson.teacherAbsent) {
+        const candidates = getSmartSubstitutes(dayKey, period, teacher, lesson.subj);
+        const listHtml = candidates.map((c, idx) => `
+          <div class="sub-candidate ${!c.isBusy && c.sameSpec ? 'recommended' : ''} ${c.isBusy ? 'busy' : ''}">
+            <div class="sub-cand-info">
+              <strong>${c.name}</strong>
+              <div class="sub-cand-meta">
+                ${!c.isBusy ? '<span class="tag-pill free">متاح الآن</span>' : `<span class="tag-pill busy">${c.isAbsentToday ? 'غائب اليوم' : 'مشغول بالحصة'}</span>`}
+                ${c.sameSpec ? '<span class="tag-pill match">نفس التخصص</span>' : `<span>${c.specialty}</span>`}
+                <span>• النصاب: ${c.dailyLoad} حصص</span>
+              </div>
+            </div>
+            <button class="btn-assign" type="button" data-sub-idx="${idx}" ${c.isBusy ? 'disabled' : ''}>
+              ${lesson.substitute && lesson.substitute.name === c.name ? 'مُسنَد ✓' : 'إسناد بديل'}
+            </button>
+          </div>
+        `).join('');
+
+        subPickerHtml = `
+          <div class="sub-section">
+            <div class="sub-sec-head">
+              <h3>${lesson.substitute ? 'تغيير المعلم البديل' : 'اختيار المعلم البديل (حصة الانتظار)'}</h3>
+              <span>مرتب حسب التفرغ والتخصص</span>
+            </div>
+            <input type="text" id="subNoteInput" class="sub-note-input" placeholder="ملاحظة اختيارية للمعلم البديل (مثلاً: استكمال درس ص 42)..." value="${lesson.substitute ? (lesson.substitute.note || '') : ''}" />
+            <div class="sub-list">${listHtml}</div>
+          </div>`;
+      } else {
+        subPickerHtml = `
+          <div class="sim-box">
+            <span>لتجربة ميزة الغياب والبديل على هذه الحصة:</span>
+            <button class="btn-sim" type="button" id="simAbsentBtn">محاكاة غياب المعلم</button>
+          </div>`;
+      }
+
+      document.getElementById('drawerBody').innerHTML = `
+        ${statusBanner}
+        <div class="detail-grid">
+          <div class="detail-box"><strong>المادة الدراسية</strong><span>${lesson.subj}</span></div>
+          <div class="detail-box"><strong>الفصل / الصف</strong><span>${lesson.cls}</span></div>
+          <div class="detail-box"><strong>حالة التحضير</strong><span style="color:var(--emerald-600);">${lesson.prep}</span></div>
+          <div class="detail-box"><strong>الإدارة الإلكترونية</strong><span style="color:var(--emerald-600);">${lesson.verified ? 'موثقة ✓' : 'غير موثقة'}</span></div>
+          <div class="detail-box"><strong>غياب الطلاب</strong><span style="color:${lesson.abs > 3 ? 'var(--crimson-600)' : 'var(--ocean-900)'};">${lesson.abs} طلاب</span></div>
+          <div class="detail-box"><strong>تفاعلات الطلاب</strong><span style="color:var(--sky-600);">${lesson.inter} تفاعل</span></div>
+        </div>
+        ${subPickerHtml}
+      `;
+
+      const removeSubBtn = document.getElementById('removeSubBtn');
+      if (removeSubBtn) {
+        removeSubBtn.addEventListener('click', () => {
+          delete lesson.substitute;
+          render(false);
+          openLessonDrawer(dayKey, teacher, period);
+          showToast('تم إلغاء المعلم البديل — عادت الحصة بحاجة لبديل');
+        });
+      }
+
+      const simAbsentBtn = document.getElementById('simAbsentBtn');
+      if (simAbsentBtn) {
+        simAbsentBtn.addEventListener('click', () => {
+          lesson.teacherAbsent = 'period';
+          lesson.absReason = 'استئذان حصة (محاكاة تجريبية)';
+          render(false);
+          openLessonDrawer(dayKey, teacher, period);
+          showToast(`تم تسجيل حالة غياب للحصة ${period} — يمكنك الآن اختيار البديل`);
+        });
+      }
+
+      if (lesson.teacherAbsent) {
+        const candidates = getSmartSubstitutes(dayKey, period, teacher, lesson.subj);
+        document.querySelectorAll('#lessonDrawer .btn-assign').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const cand = candidates[Number(btn.dataset.subIdx)];
+            if (!cand || cand.isBusy) return;
+            const noteVal = (document.getElementById('subNoteInput')?.value || '').trim();
+            lesson.substitute = { name: cand.name, short: cand.short, note: noteVal };
+            render(false);
+            openLessonDrawer(dayKey, teacher, period);
+            showToast(`تم إسناد الحصة ${period} للمعلم البديل: ${cand.short}`);
+          });
+        });
+      }
+
+      drawer.classList.add('open'); backdrop.classList.add('open'); drawer.setAttribute('aria-hidden', 'false');
+      if (window.gsap && !reducedMotion) {
+        gsap.fromTo('#drawerBody > *', { y: 10, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.04, duration: 0.25, ease: 'power2.out', clearProps: 'transform,opacity' });
+      }
+    }
+
+    function closeDrawer() { drawer.classList.remove('open'); backdrop.classList.remove('open'); drawer.setAttribute('aria-hidden', 'true'); }
+    document.getElementById('drawerClose').addEventListener('click', closeDrawer);
+    document.getElementById('drawerCancelBtn').addEventListener('click', closeDrawer);
+    backdrop.addEventListener('click', closeDrawer);
+    document.getElementById('drawerOpenPrepBtn').addEventListener('click', () => {
+      closeDrawer();
+      if (activeCtx) openPrepModal(activeCtx.dayKey, activeCtx.teacher, activeCtx.period);
+    });
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { closeDrawer(); closeSubjectModal(); closePrepModal(); }
+    });
+
+    // ==================== PRINT SCHEDULE (A4 LANDSCAPE) ====================
+    document.getElementById('printScheduleBtn').addEventListener('click', () => {
+      const now = new Date();
+      document.getElementById('printDateStamp').textContent = now.toLocaleDateString('ar-SA') + ' — ' + now.toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' });
+      document.getElementById('printTitle').textContent = currentView === 'day'
+        ? `ShareEdu — الجدول التفاعلي ليوم ${scheduleByDay[daySel.value].label}`
+        : 'ShareEdu — الجدول التفاعلي الأسبوعي للمعلمين (الأسبوع الثالث عشر)';
+      window.print();
+    });
+
+    function updateViewButtons() {
+      document.querySelectorAll('.view-btn').forEach(b => {
+        const active = b.dataset.view === currentView;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', String(active));
+      });
+      daySel.disabled = currentView === 'week';
+      periodSel.disabled = currentView === 'week';
+      try {
+        const u = new URL(window.location.href);
+        u.searchParams.set('view', currentView);
+        window.history.replaceState({}, '', u);
+      } catch (_) {}
+    }
+
+    function updateNeedsSubIndicator(count) {
+      animateKpi('kpiNeedsSub', count);
+      needsSubFilterBtn.classList.toggle('all-covered', count === 0);
+      needsSubFilterBtn.classList.toggle('filter-active', onlyNeedsSub);
+      needsSubFilterBtn.setAttribute('aria-pressed', String(onlyNeedsSub));
+      needsSubHint.textContent = onlyNeedsSub ? 'تصفية مفعّلة (اضغط للإلغاء)' : (count === 0 ? 'جميع الحصص مغطاة ✓' : 'اضغط للتصفية فوراً');
+    }
+
+    function animateSlots() {
+      if (window.gsap && !reducedMotion) {
+        const slots = matrixBody.querySelectorAll('.lesson-slot, .week-slot');
+        if (slots.length) {
+          gsap.fromTo(slots, { y: 14, opacity: 0, scale: 0.96 }, {
+            y: 0, opacity: 1, scale: 1, duration: 0.36,
+            stagger: { amount: 0.24, from: 'start' },
+            ease: 'power2.out', clearProps: 'transform,opacity'
+          });
+        }
+      }
+    }
+
+    function render(shouldAnimate = true) {
+      updateViewButtons();
+      const q = teacherFilter.value.trim();
+
+      if (currentView === 'day') {
+        matrixTable.classList.remove('weekly');
+        const dayKey = daySel.value;
+        const dayData = scheduleByDay[dayKey];
+        const pFilter = periodSel.value;
+        const unassignedCount = countUnassignedAbsences(dayKey);
+
+        pageTitle.textContent = 'الجدول التفاعلي للمعلمين التابعين في يوم';
+        dayLabel.textContent = `يوم: ${dayData.label}`;
+        updateNeedsSubIndicator(unassignedCount);
+        animateKpi('kpiQuota', dayData.kpis.quota);
+        animateKpi('kpiPrep', dayData.kpis.prep);
+        animateKpi('kpiAdmin', dayData.kpis.admin);
+        animateKpi('kpiAbsence', dayData.kpis.absence);
+        animateKpi('kpiHw', dayData.kpis.hw);
+        animateKpi('kpiInteract', dayData.kpis.interact);
+
+        let thHtml = '<tr><th class="teacher-col">المعلم</th>';
+        for (let p = 1; p <= 9; p++) {
+          thHtml += `<th class="${pFilter === String(p) ? 'period-active' : ''}">الحصة ${p}</th>`;
+        }
+        matrixHead.innerHTML = thHtml + '</tr>';
+
+        matrixBody.innerHTML = '';
+        dayData.rows
+          .filter(r => !q || r.teacher.includes(q))
+          .filter(r => !onlyNeedsSub || Object.values(r.lessons).some(l => l.teacherAbsent && !l.substitute))
+          .forEach(r => {
+            const tr = document.createElement('tr');
+            const absTag = r.dayAbsent ? '<span class="teacher-abs-tag">غائب اليوم (HR)</span>' : '';
+            let html = `<td class="teacher-cell"><div class="teacher-badge-row"><span class="teacher-initial ${r.dayAbsent ? 'abs-init' : ''}">${r.teacher.charAt(0)}</span><div>${r.teacher}<span class="teacher-sub">${Object.keys(r.lessons).length} حصص اليوم</span>${absTag}</div></div></td>`;
+            for (let p = 1; p <= 9; p++) {
+              const lesson = r.lessons[p];
+              const needsSub = lesson && lesson.teacherAbsent && !lesson.substitute;
+              const dimmed = (pFilter !== 'all' && Number(pFilter) !== p) || (onlyNeedsSub && !needsSub) ? 'period-dim' : '';
+
+              if (lesson) {
+                let slotStateClass = lesson.abs >= 5 ? 'warn-slot' : (lesson.subj === 'ICT' || lesson.subj === 'الأمن السيبراني' ? 'teal-slot' : '');
+                let ribbonHtml = '';
+                const prepBtnHtml = `<button class="slot-prep-btn" type="button" data-prep="${p}" title="معاينة تحضير الدرس">تحضير ✓</button>`;
+                const metricsHtml = `<span class="slot-metrics-mini"><span class="slot-inter" title="تفاعلات الطلاب">ت:${lesson.inter}</span><span class="${lesson.abs > 3 ? 'slot-abs-warn' : ''}" title="غياب الطلاب">غ:${lesson.abs}</span></span>`;
+                let subBarHtml = '';
+
+                if (lesson.teacherAbsent && !lesson.substitute) {
+                  slotStateClass = 'is-absent';
+                  ribbonHtml = '<span class="corner-ribbon absent">غائب</span>';
+                  subBarHtml = '<div class="slot-assign-cta">+ إسناد معلم بديل</div>';
+                } else if (lesson.teacherAbsent && lesson.substitute) {
+                  slotStateClass = 'has-sub';
+                  ribbonHtml = '<span class="corner-ribbon subbed">بديل ✓</span>';
+                  subBarHtml = `<div class="slot-sub-name" title="البديل: ${lesson.substitute.name}">البديل: ${lesson.substitute.short}</div>`;
+                }
+
+                html += `<td class="${dimmed}">
+                  <div class="lesson-slot ${slotStateClass}" role="button" tabindex="0" data-p="${p}">
+                    ${ribbonHtml}
+                    <div class="slot-time">${lesson.time}</div>
+                    <button class="slot-subj-link" type="button" data-subj="${p}" title="اضغط لعرض نبض المادة والفصل">
+                      <span>${lesson.subj}</span>
+                      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m15 18-6-6 6-6"/></svg>
+                    </button>
+                    <div class="slot-class">${lesson.cls}</div>
+                    <div>
+                      <div class="slot-foot">${prepBtnHtml}${metricsHtml}</div>
+                      ${subBarHtml}
+                    </div>
+                  </div>
+                </td>`;
+              } else {
+                html += `<td class="${dimmed}"><div class="empty-slot">—</div></td>`;
+              }
+            }
+            tr.innerHTML = html;
+
+            // Bind 3 independent interactive zones per cell
+            tr.querySelectorAll('.lesson-slot').forEach(card => {
+              const p = Number(card.dataset.p);
+              card.addEventListener('click', () => openLessonDrawer(dayKey, r.teacher, p));
+              card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLessonDrawer(dayKey, r.teacher, p); } });
+            });
+            tr.querySelectorAll('.slot-subj-link').forEach(btn => {
+              btn.addEventListener('click', e => {
+                e.stopPropagation();
+                openSubjectModal(dayKey, r.teacher, Number(btn.dataset.subj));
+              });
+            });
+            tr.querySelectorAll('.slot-prep-btn').forEach(btn => {
+              btn.addEventListener('click', e => {
+                e.stopPropagation();
+                openPrepModal(dayKey, r.teacher, Number(btn.dataset.prep));
+              });
+            });
+
+            matrixBody.appendChild(tr);
+          });
+        bindSpotlight('.lesson-slot');
+      } else {
+        // Weekly View
+        matrixTable.classList.add('weekly');
+        pageTitle.textContent = 'الجدول التفاعلي الأسبوعي للمعلمين';
+        dayLabel.textContent = 'الأسبوع الثالث عشر (الأحد — الخميس)';
+        updateNeedsSubIndicator(countUnassignedAbsences(null));
+
+        const tot = weekDays.reduce((acc, d) => {
+          const k = scheduleByDay[d.key].kpis;
+          acc.quota += k.quota; acc.prep += k.prep; acc.admin += k.admin;
+          acc.absence += k.absence; acc.hw += k.hw; acc.interact += k.interact;
+          return acc;
+        }, { quota: 0, prep: 0, admin: 0, absence: 0, hw: 0, interact: 0 });
+        animateKpi('kpiQuota', tot.quota);
+        animateKpi('kpiPrep', tot.prep);
+        animateKpi('kpiAdmin', tot.admin);
+        animateKpi('kpiAbsence', tot.absence);
+        animateKpi('kpiHw', tot.hw);
+        animateKpi('kpiInteract', tot.interact);
+
+        let thHtml = '<tr><th class="teacher-col">المعلم</th>';
+        weekDays.forEach(d => { thHtml += `<th>${d.name} (${d.short})</th>`; });
+        matrixHead.innerHTML = thHtml + '</tr>';
+
+        matrixBody.innerHTML = '';
+        teacherNames.filter(name => !q || name.includes(q)).forEach(name => {
+          const tr = document.createElement('tr');
+          let weekLessons = 0, teacherHasUnassigned = false;
+          weekDays.forEach(d => {
+            const row = scheduleByDay[d.key].rows.find(x => x.teacher === name);
+            if (row) {
+              const vals = Object.values(row.lessons);
+              weekLessons += vals.length;
+              if (vals.some(l => l.teacherAbsent && !l.substitute)) teacherHasUnassigned = true;
+            }
+          });
+          if (onlyNeedsSub && !teacherHasUnassigned) return;
+
+          let html = `<td class="teacher-cell"><div class="teacher-badge-row"><span class="teacher-initial">${name.charAt(0)}</span><div>${name}<span class="teacher-sub">${weekLessons} حصص بالأسبوع</span></div></div></td>`;
+          weekDays.forEach(d => {
+            const row = scheduleByDay[d.key].rows.find(x => x.teacher === name);
+            const lessons = row ? Object.values(row.lessons) : [];
+            const missingSubCount = lessons.filter(l => l.teacherAbsent && !l.substitute).length;
+            const coveredSubCount = lessons.filter(l => l.teacherAbsent && l.substitute).length;
+            const dimmed = onlyNeedsSub && missingSubCount === 0 ? 'period-dim' : '';
+
+            if (lessons.length) {
+              const absSum = lessons.reduce((s, l) => s + l.abs, 0);
+              let stateClass = '', ribbonHtml = '', statusText = `<span class="week-prep-pill">تحضير ${lessons.length}/${lessons.length}</span>`;
+              if (missingSubCount > 0) {
+                stateClass = 'is-absent';
+                ribbonHtml = '<span class="corner-ribbon absent">غائب</span>';
+                statusText = `<span class="slot-abs-warn">${missingSubCount} بلا بديل</span>`;
+              } else if (coveredSubCount > 0) {
+                stateClass = 'has-sub';
+                ribbonHtml = '<span class="corner-ribbon subbed">بديل ✓</span>';
+                statusText = `<span class="week-prep-pill">بديل (${coveredSubCount}) ✓</span>`;
+              }
+              html += `<td class="${dimmed}">
+                <button class="week-slot ${stateClass}" type="button" data-day="${d.key}">
+                  ${ribbonHtml}
+                  <div class="week-slot-top">
+                    <span>${lessons.length} حصص</span>
+                    ${statusText}
+                  </div>
+                  <div class="week-slot-meta">
+                    <span class="${absSum > 6 ? 'slot-abs-warn' : ''}">غياب طلاب: ${absSum}</span>
+                    <span class="week-jump">إدارة اليوم ←</span>
+                  </div>
+                </button>
+              </td>`;
+            } else {
+              html += `<td class="${dimmed}"><div class="empty-slot">—</div></td>`;
+            }
+          });
+          tr.innerHTML = html;
+          tr.querySelectorAll('.week-slot').forEach(btn => {
+            btn.addEventListener('click', () => {
+              daySel.value = btn.dataset.day;
+              currentView = 'day';
+              render(true);
+            });
+          });
+          matrixBody.appendChild(tr);
+        });
+        bindSpotlight('.week-slot');
+      }
+
+      if (shouldAnimate) animateSlots();
+    }
+
+    needsSubFilterBtn.addEventListener('click', () => { onlyNeedsSub = !onlyNeedsSub; render(true); });
+    document.querySelectorAll('.view-btn').forEach(btn => {
+      btn.addEventListener('click', () => { if (currentView !== btn.dataset.view) { currentView = btn.dataset.view; render(true); } });
+    });
+    document.getElementById('applyBtn').addEventListener('click', () => render(true));
+    daySel.addEventListener('change', () => render(true));
+    periodSel.addEventListener('change', () => render(true));
+    teacherFilter.addEventListener('input', () => render(false));
+
+    const sidebar = document.getElementById('sidebar'), sidebarToggle = document.getElementById('sidebarToggle'), dockCollapseBtn = document.getElementById('dockCollapseBtn'), sidebarBackdrop = document.getElementById('sidebarBackdrop');
+    const isMobileView = () => window.innerWidth <= 860;
+    function syncMobileSidebar() {
+      if (isMobileView()) {
+        sidebar.classList.add('collapsed');
+        sidebarToggle.setAttribute('aria-expanded', 'false');
+        sidebarBackdrop.classList.remove('open');
+      } else {
+        sidebarBackdrop.classList.remove('open');
+      }
+    }
+    function toggleSidebarState() {
+      const collapsed = sidebar.classList.toggle('collapsed');
+      sidebarToggle.setAttribute('aria-expanded', String(!collapsed));
+      if (isMobileView()) sidebarBackdrop.classList.toggle('open', !collapsed);
+    }
+    syncMobileSidebar();
+    sidebarToggle.addEventListener('click', toggleSidebarState);
+    if (dockCollapseBtn) dockCollapseBtn.addEventListener('click', toggleSidebarState);
+    sidebarBackdrop.addEventListener('click', () => {
+      sidebar.classList.add('collapsed');
+      sidebarToggle.setAttribute('aria-expanded', 'false');
+      sidebarBackdrop.classList.remove('open');
+    });
+
+    render(false);
+
+    (async function boot() {
+      await loadScript('vendor/gsap.min.js', 'https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js');
+      await loadScript('vendor/Flip.min.js', 'https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/Flip.min.js');
+      if (window.gsap && window.Flip) gsap.registerPlugin(Flip);
+
+      if (window.gsap && !reducedMotion) {
+        gsap.fromTo('.gs-reveal', { y: 16, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.08, duration: 0.42, ease: 'power3.out', clearProps: 'transform,opacity' });
+        animateSlots();
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -147,7 +147,10 @@
 
         <!-- Timetable Matrix -->
         <section class="matrix-card gs-reveal" aria-label="مصفوفة الحصص">
-          <div class="matrix-scroll">
+          <div class="matrix-top-scroll" id="matrixTopScroll" aria-hidden="true">
+            <div class="matrix-top-scroll-inner" id="matrixTopScrollInner"></div>
+          </div>
+          <div class="matrix-scroll" id="matrixScroll">
             <table class="timetable" id="matrixTable">
               <thead id="matrixHead"></thead>
               <tbody id="matrixBody"></tbody>

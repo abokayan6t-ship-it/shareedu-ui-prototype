@@ -941,6 +941,36 @@ function syncUniformSlotSize() {
     if (contentH > maxH) maxH = contentH;
   });
   matrixTable.style.setProperty(rowVar, `${Math.ceil(maxH)}px`);
+  syncTopHorizontalScrollbar();
+}
+
+const matrixScrollEl = document.getElementById('matrixScroll');
+const matrixTopScrollEl = document.getElementById('matrixTopScroll');
+const matrixTopScrollInnerEl = document.getElementById('matrixTopScrollInner');
+let syncingScroll = false;
+
+function syncTopHorizontalScrollbar() {
+  if (!matrixScrollEl || !matrixTopScrollEl || !matrixTopScrollInnerEl || !matrixTable) return;
+  const needsScroll = matrixTable.scrollWidth > matrixScrollEl.clientWidth + 2;
+  matrixTopScrollEl.style.display = needsScroll ? 'block' : 'none';
+  matrixTopScrollInnerEl.style.width = `${matrixTable.scrollWidth}px`;
+  matrixTopScrollEl.scrollLeft = matrixScrollEl.scrollLeft;
+}
+
+if (matrixScrollEl && matrixTopScrollEl) {
+  matrixTopScrollEl.addEventListener('scroll', () => {
+    if (syncingScroll) return;
+    syncingScroll = true;
+    matrixScrollEl.scrollLeft = matrixTopScrollEl.scrollLeft;
+    syncingScroll = false;
+  }, { passive: true });
+  matrixScrollEl.addEventListener('scroll', () => {
+    if (syncingScroll) return;
+    syncingScroll = true;
+    matrixTopScrollEl.scrollLeft = matrixScrollEl.scrollLeft;
+    syncingScroll = false;
+  }, { passive: true });
+  window.addEventListener('resize', syncTopHorizontalScrollbar);
 }
 
 needsSubFilterBtn.addEventListener('click', () => { onlyNeedsSub = !onlyNeedsSub; render(true); });

@@ -898,10 +898,13 @@ function syncUniformSlotSize() {
   const slots = Array.from(matrixTable.querySelectorAll(selector));
   if (!slots.length) return;
 
+  const isMobile = window.innerWidth <= 860;
   const colVar = isWeekly ? '--week-col-w' : '--slot-col-w';
   const rowVar = isWeekly ? '--week-row-h' : '--slot-row-h';
-  const minW = isWeekly ? 224 : 220;
-  const minH = isWeekly ? 118 : 168;
+  const minW = isMobile ? (isWeekly ? 165 : 156) : (isWeekly ? 224 : 220);
+  const minH = isMobile ? (isWeekly ? 96 : 122) : (isWeekly ? 118 : 168);
+  const padX = isMobile ? 28 : 46;
+  const padY = isMobile ? 10 : 16;
 
   // Reset to measure natural largest content size
   matrixTable.style.removeProperty(colVar);
@@ -914,7 +917,7 @@ function syncUniformSlotSize() {
     const metrics = slot.querySelector('.slot-metrics-mini');
     const subj = slot.querySelector('.slot-subj-link');
     const subName = slot.querySelector('.slot-sub-name, .slot-assign-cta');
-    const footNeeded = (prepBtn && metrics) ? (prepBtn.offsetWidth + metrics.offsetWidth + 10) : (foot ? foot.scrollWidth : 0);
+    const footNeeded = (prepBtn && metrics) ? (prepBtn.offsetWidth + metrics.offsetWidth + 8) : (foot ? foot.scrollWidth : 0);
     const neededInnerW = Math.max(
       slot.scrollWidth,
       foot ? foot.scrollWidth : 0,
@@ -922,7 +925,7 @@ function syncUniformSlotSize() {
       subj ? subj.scrollWidth : 0,
       subName ? subName.scrollWidth : 0
     );
-    const contentW = neededInnerW + 46; // td padding (14) + slot padding (18) + border (4.5) + breathing room (9.5)
+    const contentW = neededInnerW + padX;
     if (contentW > maxW) maxW = contentW;
   });
   matrixTable.style.setProperty(colVar, `${Math.ceil(maxW)}px`);
@@ -936,7 +939,7 @@ function syncUniformSlotSize() {
   slots.forEach(slot => {
     const prevH = slot.style.height;
     slot.style.height = 'auto';
-    const contentH = slot.scrollHeight + 16;
+    const contentH = slot.scrollHeight + padY;
     slot.style.height = prevH;
     if (contentH > maxH) maxH = contentH;
   });
@@ -958,7 +961,9 @@ function fitMatrixViewportHeight() {
 }
 
 if (matrixScrollEl) {
-  window.addEventListener('resize', fitMatrixViewportHeight);
+  window.addEventListener('resize', () => {
+    syncUniformSlotSize();
+  });
 }
 
 needsSubFilterBtn.addEventListener('click', () => { onlyNeedsSub = !onlyNeedsSub; render(true); });

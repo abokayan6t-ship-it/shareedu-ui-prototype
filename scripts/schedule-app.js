@@ -948,6 +948,10 @@ const matrixScrollEl = document.getElementById('matrixScroll');
 
 function fitMatrixViewportHeight() {
   if (!matrixScrollEl) return;
+  if (window.innerWidth <= 860) {
+    matrixScrollEl.style.removeProperty('max-height');
+    return;
+  }
   const rect = matrixScrollEl.getBoundingClientRect();
   const available = Math.floor(window.innerHeight - rect.top - 20);
   matrixScrollEl.style.maxHeight = `${Math.max(260, available)}px`;

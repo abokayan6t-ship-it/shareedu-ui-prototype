@@ -144,8 +144,8 @@
   max-height: calc(100vh - 340px);
   min-height: 260px;
 }
-.timetable { width: calc(215px + (9 * var(--slot-col-w, 220px))); min-width: 100%; border-collapse: collapse; table-layout: fixed; }
-.timetable.weekly { width: calc(215px + (5 * var(--week-col-w, 224px))); min-width: 100%; }
+.timetable { --teacher-col-w: 215px; width: calc(var(--teacher-col-w) + (9 * var(--slot-col-w, 220px))); min-width: 100%; border-collapse: collapse; table-layout: fixed; }
+.timetable.weekly { --teacher-col-w: 215px; width: calc(var(--teacher-col-w) + (5 * var(--week-col-w, 224px))); min-width: 100%; }
 .timetable th {
   background: #F8FAFC; color: var(--ink-2); font-size: 13px; font-weight: 700;
   padding: 13px 8px; border-bottom: 1px solid var(--border); border-left: 1px solid var(--border);
@@ -154,7 +154,7 @@
 .timetable th:not(.teacher-col) { width: var(--slot-col-w, 220px); }
 .timetable.weekly th:not(.teacher-col) { width: var(--week-col-w, 224px); }
 .timetable th.teacher-col {
-  width: 215px; text-align: right; padding-right: 16px;
+  width: var(--teacher-col-w); text-align: right; padding-right: 16px;
   position: sticky; top: 0; right: 0; background: #F8FAFC; z-index: 9;
   color: var(--ocean-900);
 }
@@ -520,14 +520,16 @@
 @media (max-width: 860px) {
   .pulse-kpi-grid { grid-template-columns: repeat(2, 1fr); }
   .pulse-two-col, .prep-cards-grid { grid-template-columns: 1fr; }
-  .timetable th.teacher-col { width: 132px; padding-right: 10px; }
+  .matrix-scroll { max-height: 72vh; min-height: 360px; }
+  .timetable, .timetable.weekly { --teacher-col-w: 128px; }
+  .timetable th.teacher-col { padding-right: 10px; }
   .timetable td.teacher-cell { padding: 8px 10px; font-size: 12.5px; }
 }
 @media (max-width: 560px) {
   .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .filters-grid { grid-template-columns: 1fr; }
   .teacher-initial { display: none; }
-  .timetable th.teacher-col { width: 118px; }
+  .timetable, .timetable.weekly { --teacher-col-w: 112px; }
   .modal-backdrop { padding: 10px; }
   .modal-body { padding: 14px; }
 }

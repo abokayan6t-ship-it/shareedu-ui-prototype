@@ -909,7 +909,16 @@ function syncUniformSlotSize() {
 
   let maxW = minW;
   slots.forEach(slot => {
-    const contentW = slot.scrollWidth + 16; // +14px cell padding +2px buffer
+    const foot = slot.querySelector('.slot-foot');
+    const subj = slot.querySelector('.slot-subj-link');
+    const subName = slot.querySelector('.slot-sub-name, .slot-assign-cta');
+    const neededInnerW = Math.max(
+      slot.scrollWidth,
+      foot ? foot.scrollWidth : 0,
+      subj ? subj.scrollWidth : 0,
+      subName ? subName.scrollWidth : 0
+    );
+    const contentW = neededInnerW + 38; // td padding (14) + slot padding (18) + border (4) + buffer (2)
     if (contentW > maxW) maxW = contentW;
   });
   matrixTable.style.setProperty(colVar, `${Math.ceil(maxW)}px`);

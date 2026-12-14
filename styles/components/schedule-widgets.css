@@ -267,7 +267,7 @@
 }
 .slot-prep-btn:hover { background: var(--emerald-600); color: #FFFFFF; border-color: var(--emerald-600); }
 
-.slot-metrics-mini { display: flex; align-items: center; gap: 5px; }
+.slot-metrics-mini { display: flex; align-items: center; gap: 5px; white-space: nowrap; flex-shrink: 0; }
 .slot-inter { color: var(--sky-600); font-weight: 700; }
 .slot-abs-warn {
   color: var(--crimson-600); background: var(--crimson-soft);

@@ -900,8 +900,8 @@ function syncUniformSlotSize() {
 
   const colVar = isWeekly ? '--week-col-w' : '--slot-col-w';
   const rowVar = isWeekly ? '--week-row-h' : '--slot-row-h';
-  const minW = isWeekly ? 196 : 182;
-  const minH = isWeekly ? 116 : 162;
+  const minW = isWeekly ? 204 : 204;
+  const minH = isWeekly ? 118 : 168;
 
   // Reset to measure natural largest content size
   matrixTable.style.removeProperty(colVar);
@@ -910,21 +910,29 @@ function syncUniformSlotSize() {
   let maxW = minW;
   slots.forEach(slot => {
     const foot = slot.querySelector('.slot-foot');
+    const prepBtn = slot.querySelector('.slot-prep-btn');
+    const metrics = slot.querySelector('.slot-metrics-mini');
     const subj = slot.querySelector('.slot-subj-link');
     const subName = slot.querySelector('.slot-sub-name, .slot-assign-cta');
+    const footNeeded = (prepBtn && metrics) ? (prepBtn.offsetWidth + metrics.offsetWidth + 10) : (foot ? foot.scrollWidth : 0);
     const neededInnerW = Math.max(
       slot.scrollWidth,
       foot ? foot.scrollWidth : 0,
+      footNeeded,
       subj ? subj.scrollWidth : 0,
       subName ? subName.scrollWidth : 0
     );
-    const contentW = neededInnerW + 38; // td padding (14) + slot padding (18) + border (4) + buffer (2)
+    const contentW = neededInnerW + 46; // td padding (14) + slot padding (18) + border (4.5) + breathing room (9.5)
     if (contentW > maxW) maxW = contentW;
   });
   matrixTable.style.setProperty(colVar, `${Math.ceil(maxW)}px`);
 
-  // After uniform width is applied, measure natural tallest slot
+  // After uniform width is applied, match every row/slot to the tallest row in the table
   let maxH = minH;
+  matrixTable.querySelectorAll('tbody tr').forEach(tr => {
+    const rowH = tr.getBoundingClientRect().height;
+    if (rowH > maxH) maxH = rowH;
+  });
   slots.forEach(slot => {
     const prevH = slot.style.height;
     slot.style.height = 'auto';

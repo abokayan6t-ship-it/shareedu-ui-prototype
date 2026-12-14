@@ -9,17 +9,17 @@
   if (urgentTeacherTask) {
     urgentTeacherTask.addEventListener('click', () => {
       if (window.ShareEduPerf && typeof window.ShareEduPerf.openDrawer === 'function') {
-        window.ShareEduPerf.openDrawer('عاصم عبدالله عبدالمحسن محمد');
+        window.ShareEduPerf.openDrawer(7);
       } else if (core) {
         core.openDrawerShell({
           title: 'عاصم عبدالله عبدالمحسن محمد',
-          subtitle: 'لغتي الخالدة — بحاجة لدعم عاجل (المتوسط 70% — تحضير متأخر)',
+          subtitle: 'التخصص: الفيزياء • التقدير: متابعة',
           avatarText: 'ع',
           hideFooter: true,
           bodyHtml: `
             <div class="drawer-scores">
-              <div class="drawer-score-box"><div class="lbl">التحضير</div><div class="val">68%</div></div>
-              <div class="drawer-score-box"><div class="lbl">الحصص</div><div class="val">72%</div></div>
+              <div class="drawer-score-box"><div class="lbl">الدرجات</div><div class="val">72%</div></div>
+              <div class="drawer-score-box"><div class="lbl">التقييمات</div><div class="val">68%</div></div>
             </div>
             <div class="drawer-checks">
               <div class="check-row"><div><strong>إجراء متابعة عاجل</strong><span class="sub">مراجعة التحضير المتأخر وتنسيق زيارة صفية</span></div><button class="mini-approve-btn" type="button" onclick="showToast('تم إرسال إشعار متابعة عاجل للمعلم')">متابعة</button></div>

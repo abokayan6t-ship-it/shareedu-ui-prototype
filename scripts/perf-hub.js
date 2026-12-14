@@ -4,232 +4,229 @@
   const core = window.ShareEduCore;
   if (!core) return;
 
-  const tbody = document.getElementById('teacherTableBody');
-  const chartBox = document.getElementById('perfChart');
-  const heroOrKpi = document.querySelector('.hero-strip');
-  if (!tbody && !chartBox && !heroOrKpi) return;
+  const tbody = document.getElementById('perfTableBody');
+  const apexContainer = document.getElementById('apexPerfChart');
+  const kpiVals = document.querySelectorAll('.kpi-val[data-count]');
+  if (!tbody && !apexContainer && !kpiVals.length) return;
 
-  const teachers = [
-    { name: 'هشام محمد علي الشمراني', subject: 'الرياضيات', prep: 95, sessions: 94, tests: 96, hw: 94, week: 95, month: 92 },
-    { name: 'محمد جمال عبدالحليم', subject: 'اللغة الإنجليزية', prep: 92, sessions: 91, tests: 90, hw: 93, week: 92, month: 90 },
-    { name: 'عماد الدين صالح عبدالحميد', subject: 'الرياضيات', prep: 90, sessions: 92, tests: 88, hw: 89, week: 90, month: 88 },
-    { name: 'فؤاد عبدالرحمن فالح البوشي', subject: 'الأحياء', prep: 86, sessions: 88, tests: 85, hw: 87, week: 87, month: 85 },
-    { name: 'أحمد ماهر عبدالعال', subject: 'العلوم', prep: 82, sessions: 84, tests: 80, hw: 83, week: 82, month: 81 },
-    { name: 'موسى محمد علي الشهري', subject: 'التربية الإسلامية', prep: 80, sessions: 82, tests: 81, hw: 79, week: 81, month: 80 },
-    { name: 'عاطف علي محمد العمري', subject: 'الفيزياء', prep: 75, sessions: 78, tests: 74, hw: 76, week: 76, month: 75 },
-    { name: 'عاصم عبدالله عبدالمحسن محمد', subject: 'لغتي الخالدة', prep: 68, sessions: 72, tests: 70, hw: 69, week: 70, month: 72 }
-  ];
+  const { reducedMotion, showToast } = core;
+    const teachers = [
+      { id: 1, name: 'مشعل يحيى محمد مفرج', short: 'مشعل مفرج', subject: 'الرياضيات', grade: 92, evalScore: 88, preps: '12 / 12 درس', plan: 'مكتملة', hw: '6 واجبات', portfolio: 'محدّث', officialQuota: 18, actualQuota: 18 },
+      { id: 2, name: 'سعيد محمد سعيد القحطاني', short: 'سعيد القحطاني', subject: 'اللغة العربية', grade: 96, evalScore: 94, preps: '14 / 14 درس', plan: 'مكتملة', hw: '8 واجبات', portfolio: 'مكتمل', officialQuota: 20, actualQuota: 20 },
+      { id: 3, name: 'باسل مصلح عطاالله الحربي', short: 'باسل الحربي', subject: 'العلوم', grade: 84, evalScore: 79, preps: '9 / 11 درس', plan: 'مكتملة', hw: '4 واجبات', portfolio: 'قيد التحديث', officialQuota: 18, actualQuota: 16 },
+      { id: 4, name: 'عبدالعزيز عباس موسى العلوي', short: 'عبدالعزيز العلوي', subject: 'اللغة الإنجليزية', grade: 78, evalScore: 74, preps: '7 / 10 دروس', plan: 'ناقصة', hw: '3 واجبات', portfolio: 'غير مكتمل', officialQuota: 20, actualQuota: 20 },
+      { id: 5, name: 'عبدالعزيز عادل صديق صديق', short: 'عبدالعزيز صديق', subject: 'الحاسب الآلي', grade: 94, evalScore: 91, preps: '10 / 10 دروس', plan: 'مكتملة', hw: '5 واجبات', portfolio: 'مكتمل', officialQuota: 16, actualQuota: 16 },
+      { id: 6, name: 'عواد ماجد أحمد الحداد', short: 'عواد الحداد', subject: 'الاجتماعيات', grade: 87, evalScore: 83, preps: '8 / 9 دروس', plan: 'مكتملة', hw: '4 واجبات', portfolio: 'محدّث', officialQuota: 18, actualQuota: 18 },
+      { id: 7, name: 'عاصم عبدالله عبدالمحسن محمد', short: 'عاصم محمد', subject: 'الفيزياء', grade: 72, evalScore: 68, preps: '4 / 10 دروس', plan: 'متأخرة', hw: '2 واجب', portfolio: 'فارغ', officialQuota: 18, actualQuota: 14 },
+      { id: 8, name: 'عبدالعزيز نافع حبيب السلمي', short: 'عبدالعزيز السلمي', subject: 'الكيمياء', grade: 89, evalScore: 85, preps: '11 / 12 درس', plan: 'مكتملة', hw: '5 واجبات', portfolio: 'محدّث', officialQuota: 18, actualQuota: 18 }
+    ];
 
-  let currentRange = 'week';
-  let currentSearch = '';
-  let currentFilter = 'all';
-  let currentSort = 'desc';
-  let perfChart = null;
-  let activeDrawerTeacher = null;
 
-  function getStatus(score) {
-    if (score >= 90) return { key: 'excellent', label: 'ممتاز', cls: 'ok' };
-    if (score >= 75) return { key: 'good', label: 'جيد جداً', cls: 'mid' };
-    return { key: 'needs', label: 'بحاجة لمتابعة', cls: 'warn' };
+  let selectedTeacherId = null;
+  let chartMode = 'both';
+  let apexChart = null;
+
+  const emptyState = document.getElementById('emptyState');
+  const tableSearch = document.getElementById('tableSearch');
+  const globalSearch = document.getElementById('globalSearch');
+  const statusFilter = document.getElementById('statusFilter');
+  const sortOrder = document.getElementById('sortOrder');
+
+  function getStatus(avg) {
+    if (avg >= 90) return { key: 'excellent', label: 'ممتاز' };
+    if (avg >= 75) return { key: 'good', label: 'جيد جداً' };
+    return { key: 'needs', label: 'متابعة' };
   }
 
   function getFilteredSortedTeachers() {
-    const q = currentSearch.trim();
-    const list = teachers.filter((t) => {
-      const score = t[currentRange];
-      const st = getStatus(score).key;
-      const matchSearch = !q || t.name.includes(q) || t.subject.includes(q);
-      const matchFilter = currentFilter === 'all' || st === currentFilter;
-      return matchSearch && matchFilter;
+    const q = ((tableSearch && tableSearch.value) || (globalSearch && globalSearch.value) || '').trim();
+    const statusVal = statusFilter ? statusFilter.value : 'all';
+    const sortVal = sortOrder ? sortOrder.value : 'desc';
+    const list = teachers.filter(t => {
+      const avg = (t.grade + t.evalScore) / 2, st = getStatus(avg).key;
+      return (!q || t.name.includes(q)) && (statusVal === 'all' || st === statusVal);
     });
     list.sort((a, b) => {
-      if (currentSort === 'desc') return b[currentRange] - a[currentRange];
-      if (currentSort === 'asc') return a[currentRange] - b[currentRange];
+      const avgA = (a.grade + a.evalScore) / 2, avgB = (b.grade + b.evalScore) / 2;
+      if (sortVal === 'desc') return avgB - avgA;
+      if (sortVal === 'asc') return avgA - avgB;
       return a.name.localeCompare(b.name, 'ar');
     });
     return list;
   }
 
-  function openDrawer(teacherName) {
-    const t = teachers.find((x) => x.name === teacherName);
+  function openDrawer(teacherId) {
+    const t = teachers.find(x => x.id === teacherId);
     if (!t) return;
-    activeDrawerTeacher = t;
-    const score = t[currentRange];
-    const st = getStatus(score);
-
+    selectedTeacherId = t.id;
+    renderTable(false);
+    const st = getStatus((t.grade + t.evalScore) / 2);
     core.openDrawerShell({
+      avatarText: t.name.charAt(0),
       title: t.name,
-      subtitle: `${t.subject} — التقدير العام: ${st.label} (${score}%)`,
-      avatarText: t.name.trim()[0],
-      hideFooter: false,
+      subtitle: `التخصص: ${t.subject} • التقدير: ${st.label}`,
+      notifyText: 'إرسال تنبيه للمعلم',
+      evalText: 'فتح استمارة التقييم',
+      onNotify: () => showToast(`تم تجهيز إشعار سريع للمعلم: ${t.name}`),
+      onEval: () => showToast(`فتح استمارة تقييم الزيارة الصفية: ${t.name}`),
       bodyHtml: `
         <div class="drawer-scores">
-          <div class="drawer-score-box"><div class="lbl">تحضير الدروس</div><div class="val">${t.prep}%</div><div class="meter-track"><div class="meter-fill" style="width:${t.prep}%;"></div></div></div>
-          <div class="drawer-score-box"><div class="lbl">الحصص الافتراضية</div><div class="val">${t.sessions}%</div><div class="meter-track"><div class="meter-fill" style="width:${t.sessions}%;"></div></div></div>
-          <div class="drawer-score-box"><div class="lbl">الاختبارات الإلكترونية</div><div class="val">${t.tests}%</div><div class="meter-track"><div class="meter-fill" style="width:${t.tests}%;"></div></div></div>
-          <div class="drawer-score-box"><div class="lbl">الواجبات والمهام</div><div class="val">${t.hw}%</div><div class="meter-track"><div class="meter-fill" style="width:${t.hw}%;"></div></div></div>
+          <div class="drawer-score-box"><div class="lbl">الدرجات</div><div class="val">${t.grade}%</div><div class="meter-track"><div class="meter-fill" style="width:${t.grade}%"></div></div></div>
+          <div class="drawer-score-box"><div class="lbl">التقييمات</div><div class="val">${t.evalScore}%</div><div class="meter-track"><div class="meter-fill teal" style="width:${t.evalScore}%"></div></div></div>
         </div>
         <div class="drawer-checks">
-          <div class="check-row"><div><strong>اعتماد التحضير الأسبوعي</strong><span class="sub">آخر تحديث قبل ساعتين</span></div><span class="status-pill ok">مكتمل</span></div>
-          <div class="check-row"><div><strong>سجل متابعة الطلاب والخطط</strong><span class="sub">${score < 75 ? 'يتطلب خطة دعم إشرافية' : 'جميع الصفوف محدثة'}</span></div><span class="status-pill ${st.cls}">${st.label}</span></div>
-        </div>
-      `
+          <div class="check-row"><div><strong>تحضير الدروس</strong><span class="sub">الحصص المرفوعة هذا الفصل</span></div><span class="status-pill good">${t.preps}</span></div>
+          <div class="check-row"><div><strong>الخطة الأسبوعية</strong><span class="sub">حالة التسليم الأسبوعي</span></div><span class="status-pill ${t.plan === 'مكتملة' ? 'excellent' : 'needs'}">${t.plan}</span></div>
+          <div class="check-row"><div><strong>الواجبات الإلكترونية</strong><span class="sub">المسندة للطلاب</span></div><span class="status-pill good">${t.hw}</span></div>
+          <div class="check-row"><div><strong>ملف الإنجاز للمعلم</strong><span class="sub">الشهادات والتوثيق</span></div><span class="status-pill ${t.portfolio === 'فارغ' || t.portfolio === 'غير مكتمل' ? 'needs' : 'excellent'}">${t.portfolio}</span></div>
+        </div>`
     });
   }
 
-  function renderTable() {
-    if (!tbody) return;
-    const emptyState = document.getElementById('emptyState');
-    const list = getFilteredSortedTeachers();
-    if (!list.length) {
+    function renderTable(animate = true) {
+      if (!tbody) return;
+      const state = (animate && window.Flip && !reducedMotion) ? Flip.getState('#perfTableBody tr') : null;
+      const list = getFilteredSortedTeachers();
       tbody.innerHTML = '';
-      if (emptyState) emptyState.style.display = 'block';
-      return;
-    }
-    if (emptyState) emptyState.style.display = 'none';
-
-    tbody.innerHTML = list.map((t) => {
-      const score = t[currentRange];
-      const st = getStatus(score);
-      const fillBg = st.cls === 'warn' ? 'background: linear-gradient(90deg, #F59E0B, #D97706);' : '';
-      return `
-        <tr>
-          <td><div class="teacher-cell"><span class="teacher-initial">${t.name.trim()[0]}</span><div><strong>${t.name}</strong><small>${t.subject}</small></div></div></td>
-          <td><div class="meter-wrap"><span class="meter-val">${t.prep}%</span><div class="meter-track"><div class="meter-fill" style="width:${t.prep}%;"></div></div></div></td>
-          <td><div class="meter-wrap"><span class="meter-val">${score}%</span><div class="meter-track"><div class="meter-fill" style="width:${score}%;${fillBg}"></div></div></div></td>
-          <td><span class="status-pill ${st.cls}">${st.label}</span></td>
-          <td><button class="row-action-btn" type="button" data-teacher="${t.name}">معاينة</button></td>
-        </tr>`;
-    }).join('');
-
-    tbody.querySelectorAll('[data-teacher]').forEach((btn) => {
-      btn.addEventListener('click', () => openDrawer(btn.dataset.teacher));
-    });
-  }
-
-  function renderApexChart() {
-    if (!chartBox || typeof window.ApexCharts === 'undefined') return;
-    const list = getFilteredSortedTeachers();
-    const chartSubtitle = document.getElementById('chartSubtitle');
-    if (chartSubtitle) chartSubtitle.textContent = currentRange === 'week' ? 'متوسط الأسبوع الحالي' : 'متوسط الشهر الحالي';
-    const categories = list.map((t) => {
-      const parts = t.name.split(' ');
-      return parts.length >= 2 ? `${parts[0]} ${parts[1]}` : t.name;
-    });
-    const values = list.map((t) => t[currentRange]);
-    const colors = values.map((v) => v >= 90 ? '#059669' : v >= 75 ? '#0284C7' : '#D97706');
-
-    if (perfChart) {
-      perfChart.updateOptions({ xaxis: { categories }, colors, series: [{ name: 'نسبة الإنجاز', data: values }] }, true, !core.reducedMotion);
-      return;
+      if (!list.length) { emptyState.style.display = 'block'; return; }
+      emptyState.style.display = 'none';
+      list.forEach(t => {
+        const avg = (t.grade + t.evalScore) / 2, st = getStatus(avg), tr = document.createElement('tr');
+        tr.dataset.flipId = 'teacher-' + t.id;
+        if (selectedTeacherId === t.id) tr.classList.add('selected');
+        tr.innerHTML = `
+          <td><div class="teacher-cell"><span class="teacher-initial">${t.name.charAt(0)}</span><span>${t.name}</span></div></td>
+          <td><div class="meter-wrap"><div class="meter-track"><div class="meter-fill" style="width:${t.grade}%"></div></div><span class="meter-val">${t.grade}%</span></div></td>
+          <td><div class="meter-wrap"><div class="meter-track"><div class="meter-fill teal" style="width:${t.evalScore}%"></div></div><span class="meter-val">${t.evalScore}%</span></div></td>
+          <td><span class="status-pill ${st.key}">${st.label}</span></td>
+          <td><button class="row-action-btn" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg><span>معاينة</span></button></td>`;
+        tr.addEventListener('click', e => {
+          if (e.target.closest('.row-action-btn')) { e.stopPropagation(); openDrawer(t.id); return; }
+          selectedTeacherId = selectedTeacherId === t.id ? null : t.id;
+          renderTable(false);
+        });
+        tbody.appendChild(tr);
+      });
+      if (state) {
+        Flip.from(state, { duration: 0.35, ease: 'power2.out', absolute: false, stagger: 0.02 });
+      }
     }
 
-    perfChart = new ApexCharts(chartBox, {
-      chart: { type: 'bar', height: 295, fontFamily: 'IBM Plex Sans Arabic, Segoe UI, Tahoma, Arial, sans-serif', toolbar: { show: false }, animations: { enabled: !core.reducedMotion, speed: 520 } },
-      series: [{ name: 'نسبة الإنجاز', data: values }],
-      colors,
-      plotOptions: { bar: { horizontal: true, distributed: true, borderRadius: 6, barHeight: '58%' } },
-      dataLabels: { enabled: true, formatter: (val) => `${val}%`, style: { fontSize: '12px', fontWeight: 700, colors: ['#FFFFFF'] } },
-      xaxis: { categories, max: 100, labels: { formatter: (v) => `${v}%`, style: { colors: '#64748B', fontSize: '11.5px' } } },
-      yaxis: { labels: { style: { colors: '#0B253A', fontSize: '12.5px', fontWeight: 600 } } },
-      grid: { borderColor: '#E2E8F0', strokeDashArray: 4, xaxis: { lines: { show: true } }, yaxis: { lines: { show: false } } },
-      legend: { show: false },
-      tooltip: { theme: 'light', y: { formatter: (val) => `${val}% إنجاز` } }
-    });
-    perfChart.render();
-  }
 
-  const drawerApproveBtn = document.getElementById('drawerApproveBtn');
-  if (drawerApproveBtn) {
-    drawerApproveBtn.addEventListener('click', () => {
-      if (activeDrawerTeacher) core.showToast(`تم اعتماد وتوثيق متابعة المعلم: ${activeDrawerTeacher.name}`);
-      core.closeDrawer();
-    });
-  }
+    function renderApexChart() {
+      if (!apexContainer || !window.ApexCharts) return;
+      if (!window.ApexCharts) return;
+      const list = getFilteredSortedTeachers();
+      const data = list.length ? list : teachers;
+      const categories = data.map(t => t.short);
+      let series = [], colors = [];
+      if (chartMode === 'both') {
+        series = [
+          { name: 'الدرجات', data: data.map(t => t.grade) },
+          { name: 'التقييمات', data: data.map(t => t.evalScore) }
+        ];
+        colors = ['#0284C7', '#0D9488'];
+      } else if (chartMode === 'grades') {
+        series = [{ name: 'الدرجات', data: data.map(t => t.grade) }];
+        colors = ['#0284C7'];
+      } else {
+        series = [{ name: 'التقييمات', data: data.map(t => t.evalScore) }];
+        colors = ['#0D9488'];
+      }
 
-  const drawerNoteBtn = document.getElementById('drawerNoteBtn');
-  if (drawerNoteBtn) {
-    drawerNoteBtn.addEventListener('click', () => {
-      if (activeDrawerTeacher) core.showToast(`تم إرسال ملاحظة وتوجيه إشرافي إلى: ${activeDrawerTeacher.name}`);
-      core.closeDrawer();
-    });
-  }
+      const options = {
+        chart: {
+          type: 'bar', height: 380, fontFamily: 'IBM Plex Sans Arabic, sans-serif',
+          toolbar: { show: false },
+          animations: { enabled: !reducedMotion, easing: 'easeinout', speed: 480, animateGradually: { enabled: true, delay: 40 } },
+          events: {
+            dataPointSelection: (event, chartContext, config) => {
+              const t = data[config.dataPointIndex];
+              if (t) openDrawer(t.id);
+            }
+          }
+        },
+        series, colors,
+        plotOptions: {
+          bar: {
+            horizontal: true,
+            borderRadius: 5,
+            barHeight: chartMode === 'both' ? '72%' : '54%',
+            borderRadiusApplication: 'end'
+          }
+        },
+        fill: { type: 'gradient', gradient: { shade: 'light', type: 'horizontal', shadeIntensity: 0.16, opacityFrom: 0.96, opacityTo: 0.85, stops: [0, 100] } },
+        dataLabels: { enabled: false },
+        stroke: { show: true, width: 2, colors: ['transparent'] },
+        xaxis: {
+          min: 0, max: 100, tickAmount: 4, categories,
+          labels: { style: { colors: '#475569', fontSize: '12px' }, formatter: v => v + '%' },
+          axisBorder: { show: false }, axisTicks: { show: false }
+        },
+        yaxis: {
+          labels: { style: { colors: '#0F172A', fontSize: '12.5px', fontWeight: 600 }, maxWidth: 120 }
+        },
+        grid: { borderColor: '#E2E8F0', strokeDashArray: 4, xaxis: { lines: { show: true } }, yaxis: { lines: { show: false } } },
+        tooltip: { y: { formatter: val => val + '%' } },
+        legend: { position: 'bottom', fontSize: '13px', fontWeight: 600, markers: { radius: 4 } }
+      };
 
-  const tableSearch = document.getElementById('tableSearch');
-  const globalSearch = document.getElementById('globalSearch');
-  if (tableSearch) {
-    tableSearch.addEventListener('input', (e) => {
-      currentSearch = e.target.value;
-      if (globalSearch) globalSearch.value = currentSearch;
-      renderTable();
-      renderApexChart();
-    });
-  }
-  if (globalSearch && tbody) {
-    globalSearch.addEventListener('input', (e) => {
-      currentSearch = e.target.value;
-      if (tableSearch) tableSearch.value = currentSearch;
-      renderTable();
-      renderApexChart();
-    });
-  }
+      if (apexChart) {
+        apexChart.updateOptions({ colors, xaxis: { categories }, plotOptions: options.plotOptions });
+        apexChart.updateSeries(series);
+      } else {
+        apexChart = new ApexCharts(document.querySelector('#apexPerfChart'), options);
+        apexChart.render();
+      }
+    }
 
-  const statusFilter = document.getElementById('statusFilter');
-  if (statusFilter) {
-    statusFilter.addEventListener('change', (e) => {
-      currentFilter = e.target.value;
-      renderTable();
-      renderApexChart();
-    });
-  }
 
-  const sortOrder = document.getElementById('sortOrder');
-  if (sortOrder) {
-    sortOrder.addEventListener('change', (e) => {
-      currentSort = e.target.value;
-      renderTable();
-      renderApexChart();
-    });
-  }
 
-  document.querySelectorAll('.seg-btn').forEach((btn) => {
+  if (tableSearch) tableSearch.addEventListener('input', () => { if (globalSearch) globalSearch.value = tableSearch.value; renderTable(true); renderApexChart(); });
+  if (globalSearch && tbody) globalSearch.addEventListener('input', () => { if (tableSearch) tableSearch.value = globalSearch.value; renderTable(true); renderApexChart(); });
+  if (statusFilter) statusFilter.addEventListener('change', () => { renderTable(true); renderApexChart(); });
+  if (sortOrder) sortOrder.addEventListener('change', () => { renderTable(true); renderApexChart(); });
+
+  document.querySelectorAll('.seg-btn').forEach(btn => {
     btn.addEventListener('click', () => {
-      document.querySelectorAll('.seg-btn').forEach((b) => b.classList.remove('active'));
+      document.querySelectorAll('.seg-btn').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
       btn.classList.add('active');
-      currentRange = btn.dataset.range;
-      renderTable();
+      btn.setAttribute('aria-selected', 'true');
+      chartMode = btn.dataset.mode;
       renderApexChart();
     });
   });
 
-  renderTable();
+  renderTable(false);
 
-  async function bootPerf() {
+  (async function boot() {
     await core.ensureGsap();
-    if (window.gsap && !core.reducedMotion) {
-      const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-      tl.from('.sidebar', { x: 26, opacity: 0, duration: 0.45, clearProps: 'transform,opacity' })
-        .from('.topbar', { y: -14, opacity: 0, duration: 0.4, clearProps: 'transform,opacity' }, '-=0.28')
-        .from('.gs-reveal', { y: 20, opacity: 0, duration: 0.48, stagger: 0.08, clearProps: 'transform,opacity' }, '-=0.22');
-
-      const kpiRateEl = document.getElementById('kpiRate');
-      const kpiVisitsEl = document.getElementById('kpiVisits');
-      if (kpiRateEl) {
-        const kpiRate = { val: 72 };
-        gsap.to(kpiRate, { val: 92, duration: 1.0, ease: 'power2.out', onUpdate: () => { kpiRateEl.textContent = `${Math.round(kpiRate.val)}%`; } });
-      }
-      if (kpiVisitsEl) {
-        const kpiVisits = { val: 0 };
-        gsap.to(kpiVisits, { val: 14, duration: 0.9, ease: 'power2.out', onUpdate: () => { kpiVisitsEl.textContent = `${Math.round(kpiVisits.val)}`; } });
-      }
+    if (apexContainer) {
+      await core.loadScript('vendor/apexcharts.min.js', 'https://cdn.jsdelivr.net/npm/apexcharts@3.49.2/dist/apexcharts.min.js');
+      renderApexChart();
     }
 
-    try {
-      await core.loadScript('vendor/apexcharts.min.js', 'https://cdn.jsdelivr.net/npm/apexcharts@3.49.1/dist/apexcharts.min.js');
-      renderApexChart();
-    } catch (_) {}
-  }
+    if (!reducedMotion && window.gsap) {
+      const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+      if (document.querySelector('.hero-strip')) {
+        tl.fromTo('.hero-strip', { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.42, clearProps: 'transform,opacity' });
+      }
+      if (document.querySelector('.gs-card')) {
+        tl.fromTo('.gs-card', { y: 18, opacity: 0, scale: 0.98 }, { y: 0, opacity: 1, scale: 1, stagger: 0.06, duration: 0.42, clearProps: 'transform,opacity' }, '-=0.22');
+      }
+      if (document.querySelector('.ops-row, .data-card')) {
+        tl.fromTo('.ops-row, .data-card', { y: 18, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.08, duration: 0.42, clearProps: 'transform,opacity' }, '-=0.24');
+      }
 
-  bootPerf();
+      kpiVals.forEach(el => {
+        const target = Number(el.dataset.count), suffix = el.dataset.suffix || '';
+        const obj = { val: 0 };
+        gsap.to(obj, { val: target, duration: 0.85, ease: 'power2.out', onUpdate: () => { el.textContent = Math.round(obj.val) + suffix; } });
+      });
+    } else {
+      kpiVals.forEach(el => { el.textContent = el.dataset.count + (el.dataset.suffix || ''); });
+    }
+  })();
+
   window.ShareEduPerf = { openDrawer, renderTable, renderApexChart };
 })();

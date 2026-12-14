@@ -140,15 +140,15 @@
   box-shadow: var(--shadow-sm); overflow: hidden;
 }
 .matrix-scroll { overflow-x: auto; }
-.timetable { width: max-content; min-width: 100%; border-collapse: collapse; table-layout: fixed; }
-.timetable.weekly { width: max-content; min-width: 100%; }
+.timetable { width: calc(215px + (9 * var(--slot-col-w, 210px))); min-width: 100%; border-collapse: collapse; table-layout: fixed; }
+.timetable.weekly { width: calc(215px + (5 * var(--week-col-w, 220px))); min-width: 100%; }
 .timetable th {
   background: #F8FAFC; color: var(--ink-2); font-size: 13px; font-weight: 700;
   padding: 13px 8px; border-bottom: 1px solid var(--border); border-left: 1px solid var(--border);
   text-align: center;
 }
-.timetable th:not(.teacher-col) { width: var(--slot-col-w, 184px); }
-.timetable.weekly th:not(.teacher-col) { width: var(--week-col-w, 200px); }
+.timetable th:not(.teacher-col) { width: var(--slot-col-w, 210px); }
+.timetable.weekly th:not(.teacher-col) { width: var(--week-col-w, 220px); }
 .timetable th.teacher-col {
   width: 215px; text-align: right; padding-right: 16px;
   position: sticky; right: 0; background: #F8FAFC; z-index: 6;

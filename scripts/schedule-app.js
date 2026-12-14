@@ -900,7 +900,7 @@ function syncUniformSlotSize() {
 
   const colVar = isWeekly ? '--week-col-w' : '--slot-col-w';
   const rowVar = isWeekly ? '--week-row-h' : '--slot-row-h';
-  const minW = isWeekly ? 204 : 204;
+  const minW = isWeekly ? 220 : 210;
   const minH = isWeekly ? 118 : 168;
 
   // Reset to measure natural largest content size

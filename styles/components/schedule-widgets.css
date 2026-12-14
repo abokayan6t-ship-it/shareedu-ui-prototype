@@ -139,18 +139,10 @@
   background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm); overflow: hidden;
 }
-.matrix-top-scroll {
-  overflow-x: auto;
-  overflow-y: hidden;
-  height: 14px;
-  border-bottom: 1px solid var(--border);
-  background: #F8FAFC;
-}
-.matrix-top-scroll-inner { height: 1px; }
 .matrix-scroll {
   overflow: auto;
-  max-height: calc(100vh - 255px);
-  min-height: 360px;
+  max-height: calc(100vh - 340px);
+  min-height: 260px;
 }
 .timetable { width: calc(215px + (9 * var(--slot-col-w, 220px))); min-width: 100%; border-collapse: collapse; table-layout: fixed; }
 .timetable.weekly { width: calc(215px + (5 * var(--week-col-w, 224px))); min-width: 100%; }
@@ -574,7 +566,6 @@
   .k-hint, .kpi-dot-alert { display: none !important; }
 
   .matrix-card { border: 1px solid #94A3B8 !important; border-radius: 6px !important; box-shadow: none !important; overflow: visible !important; }
-  .matrix-top-scroll { display: none !important; }
   .matrix-scroll { overflow: visible !important; max-height: none !important; min-height: 0 !important; }
   .timetable { width: 100% !important; min-width: 0 !important; table-layout: fixed !important; }
   .timetable thead { display: table-header-group !important; }

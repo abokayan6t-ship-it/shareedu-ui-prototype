@@ -941,36 +941,20 @@ function syncUniformSlotSize() {
     if (contentH > maxH) maxH = contentH;
   });
   matrixTable.style.setProperty(rowVar, `${Math.ceil(maxH)}px`);
-  syncTopHorizontalScrollbar();
+  fitMatrixViewportHeight();
 }
 
 const matrixScrollEl = document.getElementById('matrixScroll');
-const matrixTopScrollEl = document.getElementById('matrixTopScroll');
-const matrixTopScrollInnerEl = document.getElementById('matrixTopScrollInner');
-let syncingScroll = false;
 
-function syncTopHorizontalScrollbar() {
-  if (!matrixScrollEl || !matrixTopScrollEl || !matrixTopScrollInnerEl || !matrixTable) return;
-  const needsScroll = matrixTable.scrollWidth > matrixScrollEl.clientWidth + 2;
-  matrixTopScrollEl.style.display = needsScroll ? 'block' : 'none';
-  matrixTopScrollInnerEl.style.width = `${matrixTable.scrollWidth}px`;
-  matrixTopScrollEl.scrollLeft = matrixScrollEl.scrollLeft;
+function fitMatrixViewportHeight() {
+  if (!matrixScrollEl) return;
+  const rect = matrixScrollEl.getBoundingClientRect();
+  const available = Math.floor(window.innerHeight - rect.top - 20);
+  matrixScrollEl.style.maxHeight = `${Math.max(260, available)}px`;
 }
 
-if (matrixScrollEl && matrixTopScrollEl) {
-  matrixTopScrollEl.addEventListener('scroll', () => {
-    if (syncingScroll) return;
-    syncingScroll = true;
-    matrixScrollEl.scrollLeft = matrixTopScrollEl.scrollLeft;
-    syncingScroll = false;
-  }, { passive: true });
-  matrixScrollEl.addEventListener('scroll', () => {
-    if (syncingScroll) return;
-    syncingScroll = true;
-    matrixTopScrollEl.scrollLeft = matrixScrollEl.scrollLeft;
-    syncingScroll = false;
-  }, { passive: true });
-  window.addEventListener('resize', syncTopHorizontalScrollbar);
+if (matrixScrollEl) {
+  window.addEventListener('resize', fitMatrixViewportHeight);
 }
 
 needsSubFilterBtn.addEventListener('click', () => { onlyNeedsSub = !onlyNeedsSub; render(true); });

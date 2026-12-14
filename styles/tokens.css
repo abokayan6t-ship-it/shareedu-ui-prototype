@@ -1,0 +1,78 @@
+/* ============================================================
+   ShareEdu Design Tokens & Base Reset
+   Fixed brand palette across all schools
+   ============================================================ */
+@view-transition { navigation: auto; }
+
+:root {
+  --ocean-950: #071929;
+  --ocean-900: #0B253A;
+  --ocean-800: #113552;
+  --sky-500: #0EA5E9;
+  --sky-600: #0284C7;
+  --sky-400: #38BDF8;
+  --sky-soft: #E0F2FE;
+  --teal-600: #0D9488;
+  --teal-soft: #CCFBF1;
+  --gold-600: #D97706;
+  --gold-soft: #FEF3C7;
+  --emerald-600: #059669;
+  --emerald-soft: #ECFDF5;
+  --crimson-600: #DC2626;
+  --crimson-soft: #FEF2F2;
+  --violet-600: #7C3AED;
+  --violet-soft: #F3E8FF;
+  --bg: #F1F6FB;
+  --card: #FFFFFF;
+  --muted: #F1F5F9;
+  --ink: #0F172A;
+  --ink-2: #334155;
+  --ink-3: #64748B;
+  --border: #E2E8F0;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --shadow-xs: 0 1px 2px rgba(11, 37, 58, 0.04);
+  --shadow-sm: 0 4px 16px rgba(11, 37, 58, 0.055);
+  --shadow-md: 0 14px 32px rgba(11, 37, 58, 0.10);
+  --shadow-lg: 0 24px 52px rgba(11, 37, 58, 0.16);
+  --sidebar-w: 266px;
+  --sidebar-w-collapsed: 82px;
+  --transition: 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif;
+  background:
+    radial-gradient(620px circle at 96% 8%, rgba(56, 189, 248, 0.16), transparent 55%),
+    radial-gradient(540px circle at 88% 68%, rgba(45, 212, 191, 0.12), transparent 55%),
+    radial-gradient(600px circle at 10% 4%, rgba(14, 165, 233, 0.09), transparent 50%),
+    var(--bg);
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.6;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+button, input, select { font-family: inherit; }
+button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 2px solid var(--sky-500);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+}
+
+@keyframes pulseRing {
+  0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); }
+  70% { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+}
+@keyframes chevronFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(3px); }
+}
+
+@keyframes pulseRed { 0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.35); } 70% { box-shadow: 0 0 0 8px rgba(220, 38, 38, 0); } }

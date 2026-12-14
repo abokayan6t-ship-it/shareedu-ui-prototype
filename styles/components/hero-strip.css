@@ -1,0 +1,38 @@
+/* ============================================================
+   Component: Luminous Welcome Strip & KPI Chips
+   ============================================================ */
+/* Luminous Welcome Strip */
+.hero-strip {
+  background: linear-gradient(125deg, #FFFFFF 0%, #F0F9FF 65%, #E0F2FE 100%);
+  border: 1px solid #BAE6FD;
+  border-radius: var(--radius-lg);
+  padding: 22px 26px;
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 18px;
+  box-shadow: var(--shadow-sm);
+  position: relative;
+  overflow: hidden;
+}
+.hero-info h1 { font-size: 21px; font-weight: 700; color: var(--ocean-900); margin-bottom: 5px; line-height: 1.3; }
+.hero-info p { font-size: 14px; color: var(--ink-2); display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+.role-badge {
+  display: inline-flex; align-items: center; padding: 3px 12px; border-radius: 999px;
+  background: var(--ocean-900); color: #7DD3FC; font-size: 12.5px; font-weight: 600;
+}
+
+.kpi-strip {
+  display: flex; align-items: stretch; background: rgba(255, 255, 255, 0.94);
+  border: 1px solid #BAE6FD; border-radius: var(--radius-md); overflow: hidden;
+  box-shadow: var(--shadow-xs);
+}
+.kpi-chip { padding: 11px 22px; min-width: 144px; border-left: 1px solid #E2E8F0; }
+.kpi-chip:last-child { border-left: none; }
+.kpi-chip .kpi-label { font-size: 12.5px; color: var(--ink-2); font-weight: 600; }
+.kpi-chip .kpi-val { font-size: 24px; font-weight: 700; color: var(--ocean-900); font-variant-numeric: tabular-nums; line-height: 1.25; margin-top: 2px; }
+.kpi-chip.good .kpi-val { color: var(--emerald-600); }
+.kpi-chip.warn .kpi-val { color: var(--gold-600); }
+
+@media (max-width: 560px) {
+  .kpi-strip { width: 100%; flex-wrap: wrap; }
+  .kpi-chip { flex: 1; min-width: 112px; padding: 10px 14px; }
+}

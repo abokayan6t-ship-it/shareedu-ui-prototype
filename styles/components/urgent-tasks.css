@@ -1,0 +1,37 @@
+/* ============================================================
+   Component: Supervisor Urgent Tasks Card (Standalone)
+   ============================================================ */
+/* Balanced 2-Column Daily Operations Strip (Zero Dead Whitespace) */
+.ops-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  align-items: stretch;
+}
+.ops-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm); padding: 20px 22px;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+}
+.ops-card-head {
+  font-size: 15.5px; font-weight: 700; color: var(--ocean-900);
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+.urgent-badge { background: var(--gold-soft); color: #B45309; padding: 3px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+.live-badge { background: var(--emerald-soft); color: var(--emerald-600); padding: 3px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+.quick-list { display: flex; flex-direction: column; gap: 10px; flex: 1; justify-content: space-between; }
+.task-card {
+  width: 100%; min-height: 58px; padding: 12px 15px; border-radius: 12px; border: 1px solid var(--border);
+  background: #F8FAFC; text-align: right; cursor: pointer;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  transition: all var(--transition);
+}
+.task-card:hover { border-color: #7DD3FC; background: var(--sky-soft); transform: translateX(-2px); }
+.task-card.urgent { border-right: 4px solid var(--gold-600); }
+.task-title { font-size: 14px; font-weight: 700; color: var(--ink); }
+.task-sub { font-size: 12.5px; color: var(--ink-2); margin-top: 2px; }
+.task-pill { font-size: 12px; font-weight: 700; color: var(--sky-600); background: var(--card); border: 1px solid #BAE6FD; padding: 3px 11px; border-radius: 999px; flex-shrink: 0; }
+
+@media (max-width: 1200px) {
+  .ops-row { grid-template-columns: 1fr; }
+}

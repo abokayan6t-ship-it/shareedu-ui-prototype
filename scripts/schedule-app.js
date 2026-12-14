@@ -887,7 +887,43 @@ function render(shouldAnimate = true) {
     bindSpotlight('.week-slot');
   }
 
+  syncUniformSlotSize();
   if (shouldAnimate) animateSlots();
+}
+
+function syncUniformSlotSize() {
+  if (!matrixTable) return;
+  const isWeekly = currentView === 'week';
+  const selector = isWeekly ? '.week-slot' : '.lesson-slot';
+  const slots = Array.from(matrixTable.querySelectorAll(selector));
+  if (!slots.length) return;
+
+  const colVar = isWeekly ? '--week-col-w' : '--slot-col-w';
+  const rowVar = isWeekly ? '--week-row-h' : '--slot-row-h';
+  const minW = isWeekly ? 196 : 182;
+  const minH = isWeekly ? 116 : 162;
+
+  // Reset to measure natural largest content size
+  matrixTable.style.removeProperty(colVar);
+  matrixTable.style.removeProperty(rowVar);
+
+  let maxW = minW;
+  slots.forEach(slot => {
+    const contentW = slot.scrollWidth + 16; // +14px cell padding +2px buffer
+    if (contentW > maxW) maxW = contentW;
+  });
+  matrixTable.style.setProperty(colVar, `${Math.ceil(maxW)}px`);
+
+  // After uniform width is applied, measure natural tallest slot
+  let maxH = minH;
+  slots.forEach(slot => {
+    const prevH = slot.style.height;
+    slot.style.height = 'auto';
+    const contentH = slot.scrollHeight + 16;
+    slot.style.height = prevH;
+    if (contentH > maxH) maxH = contentH;
+  });
+  matrixTable.style.setProperty(rowVar, `${Math.ceil(maxH)}px`);
 }
 
 needsSubFilterBtn.addEventListener('click', () => { onlyNeedsSub = !onlyNeedsSub; render(true); });

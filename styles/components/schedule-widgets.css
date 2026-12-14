@@ -134,28 +134,21 @@
 .k-hint { font-size: 10px; color: var(--crimson-600); font-weight: 600; margin-top: 1px; }
 .kpi-action.all-covered .k-hint { color: var(--emerald-600); }
 
-/* Legend Bar */
-.legend-bar {
-  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
-  padding: 10px 18px; border-bottom: 1px solid var(--border); background: #FAFDFE; font-size: 12px; color: var(--ink-2);
-}
-.legend-items { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-.legend-chip { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
-.legend-swatch { width: 10px; height: 10px; border-radius: 3px; }
-
 /* Matrix Card */
 .matrix-card {
   background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm); overflow: hidden;
 }
 .matrix-scroll { overflow-x: auto; }
-.timetable { width: 100%; border-collapse: collapse; min-width: 1420px; table-layout: fixed; }
-.timetable.weekly { min-width: 960px; }
+.timetable { width: max-content; min-width: 100%; border-collapse: collapse; table-layout: fixed; }
+.timetable.weekly { width: max-content; min-width: 100%; }
 .timetable th {
   background: #F8FAFC; color: var(--ink-2); font-size: 13px; font-weight: 700;
   padding: 13px 8px; border-bottom: 1px solid var(--border); border-left: 1px solid var(--border);
   text-align: center;
 }
+.timetable th:not(.teacher-col) { width: var(--slot-col-w, 184px); }
+.timetable.weekly th:not(.teacher-col) { width: var(--week-col-w, 200px); }
 .timetable th.teacher-col {
   width: 215px; text-align: right; padding-right: 16px;
   position: sticky; right: 0; background: #F8FAFC; z-index: 6;
@@ -166,9 +159,9 @@
 }
 .timetable td {
   padding: 7px; border-bottom: 1px solid var(--border); border-left: 1px solid #F1F5F9;
-  vertical-align: top; height: 156px;
+  vertical-align: stretch; height: var(--slot-row-h, 168px);
 }
-.timetable.weekly td { height: 114px; padding: 9px; }
+.timetable.weekly td { height: var(--week-row-h, 118px); padding: 9px; }
 .timetable td.teacher-cell {
   position: sticky; right: 0; background: var(--card); z-index: 5; vertical-align: middle;
   padding: 12px 15px; font-weight: 700; font-size: 14px; color: var(--ocean-900);
@@ -249,8 +242,9 @@
 /* Zone 1: Subject Name Clickable Link -> Opens Subject Pulse Hub */
 .slot-subj-link {
   border: none; background: transparent; padding: 1px 0; text-align: right;
-  font-size: 13.5px; font-weight: 700; color: var(--ocean-900); line-height: 1.3;
-  cursor: pointer; display: inline-flex; align-items: center; gap: 3px; width: fit-content; max-width: 100%;
+  font-size: 13.5px; font-weight: 700; color: var(--ocean-900); line-height: 1.35;
+  cursor: pointer; display: inline-flex; align-items: center; gap: 4px; width: fit-content; max-width: 100%;
+  white-space: nowrap;
   border-radius: 4px; transition: color var(--transition); position: relative; z-index: 4;
 }
 .slot-subj-link:hover { color: var(--sky-600); text-decoration: underline; text-underline-offset: 3px; }
@@ -260,9 +254,9 @@
 .slot-class { font-size: 12px; font-weight: 500; color: var(--ink-2); }
 
 .slot-foot {
-  display: flex; align-items: center; justify-content: space-between; gap: 4px;
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
   padding-top: 5px; border-top: 1px solid #F1F5F9; font-size: 11px; font-weight: 600; color: var(--ink-3);
-  font-variant-numeric: tabular-nums; position: relative; z-index: 4;
+  font-variant-numeric: tabular-nums; position: relative; z-index: 4; white-space: nowrap;
 }
 /* Zone 2: Clickable Prep Button -> Opens Lesson Preparation Modal */
 .slot-prep-btn {
@@ -290,7 +284,7 @@
   display: flex; align-items: center; justify-content: center; gap: 4px;
   padding: 4px 8px; border-radius: 7px; font-size: 10.5px; font-weight: 700;
   background: var(--emerald-soft); border: 1px solid #A7F3D0; color: var(--emerald-600);
-  width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  width: 100%; white-space: nowrap;
   margin-top: 3px; position: relative; z-index: 4;
 }
 
@@ -573,22 +567,24 @@
   .timetable thead { display: table-header-group !important; }
   .timetable tr { break-inside: avoid !important; page-break-inside: avoid !important; }
   .timetable th { padding: 6px 4px !important; font-size: 10px !important; background: #F1F5F9 !important; color: #0F172A !important; border: 1px solid #CBD5E1 !important; position: static !important; }
-  .timetable th.teacher-col { width: 130px !important; }
-  .timetable td { padding: 4px !important; height: auto !important; border: 1px solid #CBD5E1 !important; position: static !important; }
+  .timetable th:not(.teacher-col), .timetable.weekly th:not(.teacher-col) { width: auto !important; }
+  .timetable th.teacher-col { width: 112px !important; }
+  .timetable td, .timetable.weekly td { padding: 4px !important; height: auto !important; border: 1px solid #CBD5E1 !important; position: static !important; }
   .timetable td.teacher-cell { padding: 6px !important; font-size: 10.5px !important; box-shadow: none !important; }
   .teacher-initial { display: none !important; }
 
   .lesson-slot, .week-slot {
     padding: 4px 5px !important; border-radius: 4px !important; box-shadow: none !important;
-    min-height: 62px !important; gap: 2px !important;
+    min-height: 64px !important; height: 100% !important; gap: 2px !important;
   }
   .lesson-slot::after, .week-slot::after { display: none !important; }
   .slot-time { font-size: 8.5px !important; padding-left: 14px !important; }
-  .slot-subj-link { font-size: 10px !important; }
+  .slot-subj-link { font-size: 9.5px !important; white-space: normal !important; line-height: 1.25 !important; }
   .slot-subj-link svg { display: none !important; }
-  .slot-class { font-size: 9px !important; }
-  .slot-foot { padding-top: 3px !important; font-size: 8.5px !important; }
+  .slot-class { font-size: 8.5px !important; }
+  .slot-foot { padding-top: 3px !important; font-size: 8px !important; flex-wrap: wrap !important; gap: 2px !important; white-space: normal !important; }
   .slot-prep-btn { padding: 1px 4px !important; font-size: 8px !important; }
+  .slot-assign-cta, .slot-sub-name { white-space: normal !important; font-size: 8px !important; padding: 2px 4px !important; text-align: center !important; }
   .corner-ribbon { top: 6px !important; left: -28px !important; font-size: 8px !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .lesson-slot.is-absent, .lesson-slot.has-sub, .slot-assign-cta, .slot-sub-name { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 

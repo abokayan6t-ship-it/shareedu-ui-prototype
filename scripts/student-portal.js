@@ -308,10 +308,16 @@
       expanded = !expanded;
       toggleBtn.classList.toggle('expanded', expanded);
       toggleBtn.setAttribute('aria-expanded', String(expanded));
-      extraWrap.classList.toggle('open', expanded);
+      extraWrap.classList.toggle('expanded', expanded);
       extraWrap.setAttribute('aria-hidden', String(!expanded));
       if (toggleText) toggleText.textContent = expanded ? 'إخفاء الخدمات الإضافية' : 'عرض جميع خدمات الطالب';
       if (toggleCount) toggleCount.textContent = expanded ? 'عرض أقل' : '+6 خدمات';
+      if (expanded && window.gsap && !reducedMotion) {
+        gsap.fromTo('#bentoExtraGrid .bento-card',
+          { y: 16, opacity: 0 },
+          { y: 0, opacity: 1, stagger: 0.045, duration: 0.34, ease: 'power2.out', clearProps: 'transform,opacity' }
+        );
+      }
     });
   }
 
@@ -378,9 +384,17 @@
     initChart();
     bindSpotlight('.bento-card');
 
+    document.querySelectorAll('[data-direct-join]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const clsName = btn.getAttribute('data-direct-join') || 'الحصة الحالية';
+        showToast(`جاري الدخول مباشرة إلى الفصل الافتراضي: ${clsName}...`);
+      });
+    });
+
     document.querySelectorAll('[data-student-tool]').forEach((el) => {
       el.addEventListener('click', (e) => {
-        if (e.target.closest('.inline-switch')) return;
+        if (e.target.closest('.inline-switch') || e.target.closest('[data-direct-join]')) return;
         const key = el.getAttribute('data-student-tool');
         openStudentTool(key);
       });
@@ -435,21 +449,6 @@
         subjectSearch.value = globalSearch.value;
         renderSubjectsTable();
       });
-    }
-
-    if (!reducedMotion && window.matchMedia('(pointer: fine)').matches) {
-      loadScript('vendor/vanilla-tilt.min.js', 'https://cdn.jsdelivr.net/npm/vanilla-tilt@1.8.1/dist/vanilla-tilt.min.js')
-        .then(() => {
-          if (window.VanillaTilt) {
-            window.VanillaTilt.init(document.querySelectorAll('.bento-card'), {
-              max: 4,
-              speed: 380,
-              glare: true,
-              'max-glare': 0.08
-            });
-          }
-        })
-        .catch(() => {});
     }
 
     if (!reducedMotion) {

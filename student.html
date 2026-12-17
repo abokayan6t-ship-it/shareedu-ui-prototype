@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShareEdu — بوابة الطالب</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230284C7' stroke-width='2.2'%3E%3Cpath d='M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Core & Component Stylesheets (Same Modular Per-Service Architecture) -->
+  <link rel="stylesheet" href="styles/tokens.css" />
+  <link rel="stylesheet" href="styles/layout.css" />
+  <link rel="stylesheet" href="styles/components/sidebar-topbar.css" />
+  <link rel="stylesheet" href="styles/components/drawer-toast.css" />
+  <link rel="stylesheet" href="styles/components/hero-strip.css" />
+  <link rel="stylesheet" href="styles/components/bento-tools.css" />
+  <link rel="stylesheet" href="styles/components/urgent-tasks.css" />
+  <link rel="stylesheet" href="styles/components/comm-hub.css" />
+  <link rel="stylesheet" href="styles/components/perf-hub.css" />
+</head>
+<body>
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+  <div class="app-shell">
+    <!-- Apple Liquid Glass Floating Sidebar (Student Services) -->
+    <aside class="sidebar" id="sidebar" aria-label="قائمة الطالب">
+      <div class="sidebar-brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+        </span>
+        <div class="brand-text"><strong>ShareEdu</strong><span>بوابة الطالب الذكية</span></div>
+      </div>
+
+      <div class="nav-section-label">خدمات الطالب</div>
+      <button class="nav-item active" type="button" title="لوحة الطالب الرئيسية" data-student-nav="home">
+        <span class="nav-start">
+          <span class="nav-squircle sq-sky"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span>
+          <span class="nav-text">الرئيسية</span>
+        </span>
+      </button>
+
+      <button class="nav-item" type="button" title="الواجبات الإلكترونية وقائمة الاختبارات" data-student-tool="homework">
+        <span class="nav-start">
+          <span class="nav-squircle sq-violet"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
+          <span class="nav-text">الواجبات والاختبارات</span>
+        </span>
+        <span class="nav-end"><span class="nav-badge warn">2</span></span>
+      </button>
+
+      <button class="nav-item" type="button" title="أوراق العمل والمهام الأدائية" data-student-tool="worksheets">
+        <span class="nav-start">
+          <span class="nav-squircle sq-emerald"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg></span>
+          <span class="nav-text">أوراق العمل والمهام</span>
+        </span>
+        <span class="nav-end"><span class="nav-badge">8</span></span>
+      </button>
+
+      <button class="nav-item" type="button" title="جدول الحصص اليومي والأسبوعي" data-student-tool="schedule">
+        <span class="nav-start">
+          <span class="nav-squircle sq-amber"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg></span>
+          <span class="nav-text">جدول الحصص</span>
+        </span>
+      </button>
+
+      <button class="nav-item" type="button" title="الفصول الافتراضية" data-student-tool="virtual">
+        <span class="nav-start">
+          <span class="nav-squircle sq-teal"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg></span>
+          <span class="nav-text">الفصول الافتراضية</span>
+        </span>
+      </button>
+
+      <button class="nav-item" type="button" title="توزيع المنهج والمكتبة الإلكترونية ومدرستي في بيتي" data-student-tool="plans">
+        <span class="nav-start">
+          <span class="nav-squircle sq-sky"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></span>
+          <span class="nav-text">توزيع المنهج والمكتبة</span>
+        </span>
+      </button>
+
+      <button class="nav-item" type="button" title="درجات الاختبارات وتقرير أداء الطلاب وأرشيف الغياب" data-student-tool="grades">
+        <span class="nav-start">
+          <span class="nav-squircle sq-emerald"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg></span>
+          <span class="nav-text">الدرجات وأرشيف الغياب</span>
+        </span>
+      </button>
+
+      <button class="nav-item" type="button" title="صندوق الرسائل وخدمات التواصل" data-student-tool="messages">
+        <span class="nav-start">
+          <span class="nav-squircle sq-teal"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+          <span class="nav-text">صندوق الرسائل</span>
+        </span>
+      </button>
+
+      <button class="nav-item" type="button" title="التأهيل المهني واستمارات التقييم" data-student-tool="surveys">
+        <span class="nav-start">
+          <span class="nav-squircle sq-slate"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span>
+          <span class="nav-text">التأهيل واستمارات التقييم</span>
+        </span>
+      </button>
+
+      <div class="sidebar-spacer"></div>
+      <div class="sidebar-dock">
+        <span class="dock-online"><span class="status-dot"></span><span class="dock-text">متصل • الأسبوع 14</span></span>
+        <button class="dock-collapse-btn" id="dockCollapseBtn" type="button" aria-label="طي أو توسيع القائمة" title="طي أو توسيع القائمة">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Column -->
+    <div class="workspace-wrap">
+      <header class="topbar">
+        <div class="topbar-start">
+          <button class="sidebar-toggle" id="sidebarToggle" type="button" aria-label="طي أو توسيع القائمة الجانبية" aria-expanded="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+          <div class="topbar-search">
+            <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="search" id="globalSearch" placeholder="ابحث عن مادة أو واجب في لوحتك..." aria-label="بحث سريع" />
+          </div>
+        </div>
+        <div class="topbar-end">
+          <button class="notif-pill" id="notifToggle" type="button" aria-pressed="true"><span class="notif-dot"></span><span>الإشعارات</span></button>
+          <button class="icon-action" id="refreshCoursesBtn" type="button" aria-label="تحديث المواد الدراسية" title="تحديث المواد الدراسية">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+          </button>
+          <button class="icon-action" type="button" aria-label="التنبيهات" onclick="showToast('لا توجد تنبيهات غير مقروءة حالياً')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></button>
+          <button class="profile-trigger" id="profileBtn" type="button" aria-expanded="false" aria-haspopup="true">
+            <span class="profile-avatar">إ</span>
+            <span class="profile-meta"><strong>إبراهيم سراج</strong><span>الأول الإبتدائي / 3</span></span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="profile-dropdown" id="profileMenu" role="menu">
+            <button class="dropdown-item" type="button" role="menuitem" data-student-tool="profile"><span>الملف الشخصي</span></button>
+            <button class="dropdown-item" type="button" role="menuitem" onclick="showToast('فتح نافذة تغيير كلمة المرور')"><span>تغيير كلمة المرور</span></button>
+            <button class="dropdown-item" type="button" role="menuitem" id="dropdownRefreshBtn"><span>تحديث المواد الدراسية</span></button>
+            <button class="dropdown-item accent" type="button" role="menuitem" onclick="window.location.href='index.html'"><span>تبديل لحساب مشرف</span></button>
+            <div class="dropdown-divider"></div>
+            <button class="dropdown-item danger" type="button" role="menuitem" onclick="showToast('تم تسجيل الخروج بأمان')"><span>خروج</span></button>
+          </div>
+        </div>
+      </header>
+
+      <main class="main">
+        <!-- Welcome Strip -->
+        <!-- [SERVICE: HERO_STRIP] -->
+        <section class="hero-strip gs-reveal">
+          <div class="hero-info">
+            <h1>مرحباً إبراهيم سراج حسن داملاخان</h1>
+            <p><span class="role-badge">الأول الإبتدائي / 3</span><span>بوابة الطالب لمتابعة الحصص اليومية والواجبات وأوراق العمل</span></p>
+          </div>
+          <div class="kpi-strip">
+            <div class="kpi-chip good"><div class="kpi-label">أوراق العمل المتاحة</div><div class="kpi-val" data-count="8" data-suffix="">8</div></div>
+            <div class="kpi-chip warn"><div class="kpi-label">الواجبات الإلكترونية</div><div class="kpi-val" data-count="2" data-suffix="">2</div></div>
+            <div class="kpi-chip"><div class="kpi-label">الاختبارات الإلكترونية</div><div class="kpi-val" data-count="0" data-suffix="">0</div></div>
+          </div>
+        </section>
+
+        <!-- Progressive 3 -> 3x3 Student Tools Bento Grid -->
+        <section aria-label="خدمات الطالب الرئيسية">
+          <div class="section-title">
+            <span>خدمات الطالب المركّزة</span>
+            <span class="section-subtitle">أهم 3 خدمات يومية أمامك — افتح السهم لاستعراض جميع خدمات الطالب (3×3)</span>
+          </div>
+
+          <!-- Always-Visible Top Row (3 Equal-Height Primary Cards) -->
+          <div class="bento-actions" id="bentoPrimaryGrid">
+            <button class="bento-card featured gs-card" type="button" data-student-tool="homework">
+              <div class="bento-top">
+                <span class="bento-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
+                <span class="bento-badge" style="background:rgba(56,189,248,0.22); color:#7DD3FC;">2 واجب نشط</span>
+              </div>
+              <div class="bento-body">
+                <div class="bento-title">الواجبات الإلكترونية</div>
+                <div class="bento-meta">لديك واجبان متاحان للحل والتسليم الإلكتروني الآن</div>
+              </div>
+            </button>
+
+            <button class="bento-card gs-card" type="button" data-student-tool="worksheets">
+              <div class="bento-top">
+                <span class="bento-icon" style="background:var(--emerald-soft); border-color:#A7F3D0; color:var(--emerald-600);"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg></span>
+                <span class="bento-badge good">8 أوراق • 0 مهام</span>
+              </div>
+              <div class="bento-body">
+                <div class="bento-title">أوراق العمل والمهام الأدائية</div>
+                <div class="bento-meta">استعراض وحل أوراق العمل (8) والمهام الأدائية (0)</div>
+                <div class="mini-progress"><div class="mini-progress-bar" style="width:76%;"></div></div>
+              </div>
+            </button>
+
+            <div class="bento-card gs-card" id="virtualCard" role="group" aria-label="الفصول الافتراضية" data-student-tool="virtual">
+              <div class="bento-top">
+                <span class="bento-icon" style="background:var(--teal-soft); border-color:#99F6E4; color:var(--teal-600);"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg></span>
+                <div style="display:flex; align-items:center; gap:7px;">
+                  <span class="bento-badge good">متصل</span>
+                  <div class="inline-switch" id="virtualSwitch">
+                    <button class="inline-switch-btn active" type="button" data-virtual="today">اليوم</button>
+                    <button class="inline-switch-btn" type="button" data-virtual="recorded">المسجلة</button>
+                  </div>
+                </div>
+              </div>
+              <div class="bento-body">
+                <div class="bento-title">الفصول الافتراضية</div>
+                <div class="bento-meta" id="virtualMeta">دخول الحصص المباشرة ومتابعة الدروس التفاعلية</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Expandable Rows 2 & 3 (6 Additional Cards -> Completes 3x3 = 9 Cards) -->
+          <div class="bento-extra-collapse" id="bentoExtraWrap" aria-hidden="true">
+            <div class="bento-extra-inner">
+              <div class="bento-actions" id="bentoExtraGrid">
+                <!-- Card 4: Electronic Exams -->
+                <button class="bento-card" type="button" data-student-tool="exams">
+                  <div class="bento-top">
+                    <span class="bento-icon" style="background:var(--violet-soft); border-color:#E9D5FF; color:var(--violet-600);"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></span>
+                    <span class="bento-badge neutral">0 نشط</span>
+                  </div>
+                  <div class="bento-body">
+                    <div class="bento-title">الاختبارات الإلكترونية والقياس</div>
+                    <div class="bento-meta">قائمة الاختبارات الإلكترونية واختبارات القياس والتقويم</div>
+                  </div>
+                </button>
+
+                <!-- Card 5: Curriculum Distribution -->
+                <button class="bento-card" type="button" data-student-tool="plans">
+                  <div class="bento-top">
+                    <span class="bento-icon" style="background:var(--gold-soft); border-color:#FDE68A; color:var(--gold-600);"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></span>
+                    <span class="bento-badge">الأسبوع 14</span>
+                  </div>
+                  <div class="bento-body">
+                    <div class="bento-title">توزيع المنهج والخطط</div>
+                    <div class="bento-meta">متابعة توزيع الدروس الأسبوعي لجميع المواد الدراسية</div>
+                  </div>
+                </button>
+
+                <!-- Card 6: My School at Home + Digital Library -->
+                <button class="bento-card" type="button" data-student-tool="homeSchool">
+                  <div class="bento-top">
+                    <span class="bento-icon" style="background:var(--sky-soft); border-color:#BAE6FD; color:var(--ocean-700);"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg></span>
+                    <span class="bento-badge good">متاح دائماً</span>
+                  </div>
+                  <div class="bento-body">
+                    <div class="bento-title">مدرستي في بيتي والمكتبة</div>
+                    <div class="bento-meta">الملفات الإثرائية والمكتبة الإلكترونية والمصادر المساندة</div>
+                  </div>
+                </button>
+
+                <!-- Card 7: Grades & Performance Report -->
+                <button class="bento-card" type="button" data-student-tool="grades">
+                  <div class="bento-top">
+                    <span class="bento-icon" style="background:var(--emerald-soft); border-color:#A7F3D0; color:var(--emerald-600);"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span>
+                    <span class="bento-badge good">ممتاز</span>
+                  </div>
+                  <div class="bento-body">
+                    <div class="bento-title">درجات الاختبارات وتقرير الأداء</div>
+                    <div class="bento-meta">درجات التقويم وتقرير أداء الطالب وشهادة مواد موهبة</div>
+                  </div>
+                </button>
+
+                <!-- Card 8: Attendance & Behavior -->
+                <button class="bento-card" type="button" data-student-tool="attendance">
+                  <div class="bento-top">
+                    <span class="bento-icon" style="background:var(--teal-soft); border-color:#99F6E4; color:var(--teal-600);"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
+                    <span class="bento-badge good">0 مخالفات</span>
+                  </div>
+                  <div class="bento-body">
+                    <div class="bento-title">أرشيف الغياب والتأخر والسلوك</div>
+                    <div class="bento-meta">سجل الحضور والانضباط والمخالفات السلوكية العامة</div>
+                  </div>
+                </button>
+
+                <!-- Card 9: Vocational Prep & Evaluation Forms -->
+                <button class="bento-card" type="button" data-student-tool="surveys">
+                  <div class="bento-top">
+                    <span class="bento-icon" style="background:var(--muted); border-color:var(--border); color:var(--ink-2);"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span>
+                    <span class="bento-badge neutral">استمارات</span>
+                  </div>
+                  <div class="bento-body">
+                    <div class="bento-title">التأهيل المهني واستمارات التقييم</div>
+                    <div class="bento-meta">التسجيل واختبار التأهيل المهني واستمارات الطالب</div>
+                  </div>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Animated Expand / Collapse Trigger -->
+          <div class="bento-expander-bar">
+            <span class="bento-expander-line"></span>
+            <button class="bento-expander-btn" id="bentoToggleBtn" type="button" aria-expanded="false" aria-controls="bentoExtraWrap">
+              <span id="bentoToggleText">عرض جميع خدمات الطالب</span>
+              <span class="bento-expander-count" id="bentoToggleCount">+6 خدمات</span>
+              <span class="bento-chevron-wrap" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+              </span>
+            </button>
+            <span class="bento-expander-line"></span>
+          </div>
+        </section>
+
+        <!-- Balanced Equal-Height 2-Column Daily Operations Strip -->
+        <section class="ops-row gs-reveal" aria-label="جدول حصص اليوم والإعلانات الهامة">
+          <!-- Left/Start: Student Today's Schedule (Replaces cramped side widget) -->
+          <div class="ops-card">
+            <div class="ops-card-head">
+              <span>جدول الحصص ليوم (الخميس)</span>
+              <button class="task-pill" type="button" data-student-tool="schedule" style="cursor:pointer; border:none;">عرض الجدول</button>
+            </div>
+            <div class="quick-list" id="todayScheduleList"></div>
+          </div>
+
+          <!-- Right/End: Announcements, Messages & Notifications -->
+          <div class="ops-card">
+            <div class="ops-card-head">
+              <span>الإعلانات الهامة والتواصل</span>
+              <span class="live-badge">محدّث الآن</span>
+            </div>
+            <div class="quick-list">
+              <button class="quick-item" type="button" data-student-announcement="1">
+                <span class="quick-start">
+                  <span class="quick-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>
+                  <span>شتوية دار الذكر بتاريخ 6/12/2026<small class="quick-sub">إعلان مدرسي هام — اضغط لقراءة التفاصيل</small></span>
+                </span>
+                <span class="status-dot"></span>
+              </button>
+              <button class="quick-item" type="button" data-student-announcement="2">
+                <span class="quick-start">
+                  <span class="quick-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>
+                  <span>شتوية دار الذكر بتاريخ 3/12/2026<small class="quick-sub">أرشيف الإعلانات المدرسية — عرض المزيد</small></span>
+                </span>
+                <span class="status-dot"></span>
+              </button>
+              <button class="quick-item" type="button" data-student-tool="messages">
+                <span class="quick-start">
+                  <span class="quick-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+                  <span>صندوق الرسائل والإشعارات<small class="quick-sub">تواصل مباشر مع المعلمين واستعراض جميع الإشعارات</small></span>
+                </span>
+                <span class="status-dot"></span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Student Subjects Overview + Live ApexCharts -->
+        <section class="data-card gs-reveal" aria-label="المواد الدراسية ومتابعة الإنجاز">
+          <div class="data-card-header">
+            <div class="data-card-title">
+              <span>المواد الدراسية ونشاط الطالب</span>
+              <span class="section-subtitle">(متزامن مع حساب الطالب)</span>
+            </div>
+            <div class="table-tools">
+              <input type="search" id="subjectSearch" class="mini-input" placeholder="تصفية باسم المادة أو المعلم..." aria-label="تصفية المواد" />
+              <select id="subjectFilter" class="mini-select" aria-label="تصفية حسب الحالة"><option value="all">جميع المواد</option><option value="pending">بها مهام/أوراق عمل</option><option value="done">مكتملة</option></select>
+            </div>
+          </div>
+
+          <div class="perf-split">
+            <div class="perf-table-pane">
+              <div class="table-wrap">
+                <table class="perf-table"><thead><tr><th>المادة الدراسية</th><th>المعلم</th><th>أوراق العمل</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody id="studentSubjectsBody"></tbody></table>
+                <div class="empty-state" id="emptySubjectState" style="display:none;">لا توجد مواد مطابقة لبحثك.</div>
+              </div>
+            </div>
+
+            <div class="perf-chart-pane">
+              <div class="chart-pane-head">
+                <span class="chart-pane-title">مؤشر إنجاز المواد</span>
+                <div class="segmented" role="tablist" aria-label="نوع البيانات"><button class="seg-btn active" type="button" data-chart-mode="both" role="tab" aria-selected="true">كلاهما</button><button class="seg-btn" type="button" data-chart-mode="progress" role="tab" aria-selected="false">الإنجاز</button><button class="seg-btn" type="button" data-chart-mode="sheets" role="tab" aria-selected="false">الأوراق</button></div>
+              </div>
+              <div class="chart-box"><div id="studentApexChart"></div></div>
+            </div>
+          </div>
+        </section>
+
+        <footer class="workspace-footer">
+          <span>منصة ShareEdu لبوابة الطالب — تصميم المحيط والزجاج العائم</span>
+          <div class="footer-links">
+            <button class="footer-pill" type="button" onclick="window.location.href='index.html'">تبديل لحساب مشرف</button>
+            <button class="footer-pill" type="button" onclick="showToast('تم تحديث المواد الدراسية بنجاح')">تحديث المواد</button>
+          </div>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <!-- Slide-Over Universal Preview Drawer (Student Services & Periods) -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer" id="teacherDrawer" aria-label="معاينة خدمة الطالب" aria-hidden="true">
+    <div class="drawer-header">
+      <div class="drawer-title">
+        <div class="drawer-avatar" id="drawerAvatar">ط</div>
+        <div>
+          <strong id="drawerName" style="display:block; font-size:16px; color:var(--ocean-900);">تفاصيل الخدمة</strong>
+          <span id="drawerSub" style="font-size:13px; color:var(--ink-3);">بوابة الطالب</span>
+        </div>
+      </div>
+      <button class="drawer-close" id="drawerClose" type="button" aria-label="إغلاق المعاينة"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+    <div class="drawer-footer">
+      <button class="btn-primary" type="button" id="drawerNotifyBtn">فتح الخدمة</button>
+      <button class="btn-secondary" type="button" id="drawerEvalBtn">إغلاق</button>
+    </div>
+  </aside>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Core & Student Portal Scripts -->
+  <script defer src="scripts/core.js"></script>
+  <script defer src="scripts/student-portal.js"></script>
+</body>
+</html>

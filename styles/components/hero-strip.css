@@ -33,6 +33,16 @@
 .kpi-chip.warn .kpi-val { color: var(--gold-600); }
 
 @media (max-width: 560px) {
-  .kpi-strip { width: 100%; flex-wrap: wrap; }
-  .kpi-chip { flex: 1; min-width: 112px; padding: 10px 14px; }
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+  }
+  .kpi-chip {
+    min-width: 0;
+    padding: 10px 8px;
+    text-align: center;
+  }
+  .kpi-chip .kpi-label { font-size: 11px; line-height: 1.35; }
+  .kpi-chip .kpi-val { font-size: 20px; }
 }

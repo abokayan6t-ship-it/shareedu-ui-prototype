@@ -85,8 +85,8 @@
       } else if (toolKey === 'lessons') {
         renderPendingLessonsDrawer();
         showDrawerShell();
-      } else {
-        openDrawer(2);
+      } else if (window.ShareEduPerf && typeof window.ShareEduPerf.openDrawer === 'function') {
+        window.ShareEduPerf.openDrawer(2);
       }
     }
 
@@ -146,9 +146,25 @@
     });
   }
 
+  document.querySelectorAll('[data-supervisor-action]').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      const action = btn.getAttribute('data-supervisor-action');
+      if (action === 'preview-asim') {
+        if (window.ShareEduPerf && typeof window.ShareEduPerf.openDrawer === 'function') {
+          window.ShareEduPerf.openDrawer(7);
+        }
+      } else if (action === 'assign-sub') {
+        window.location.href = 'schedule.html?view=day';
+      } else if (action === 'open-week') {
+        window.location.href = 'schedule.html?view=week';
+      }
+    });
+  });
+
   document.querySelectorAll('.bento-actions [data-tool]').forEach(el => {
     el.addEventListener('click', e => {
-      if (e.target.closest('.inline-switch')) return;
+      if (e.target.closest('.inline-switch') || e.target.closest('[data-supervisor-action]')) return;
       openToolDrawer(el.dataset.tool);
     });
   });
@@ -157,7 +173,7 @@
   const scheduleMeta = document.getElementById('scheduleMeta');
   if (scheduleCard) {
     scheduleCard.addEventListener('click', e => {
-      if (e.target.closest('.inline-switch')) return;
+      if (e.target.closest('.inline-switch') || e.target.closest('[data-supervisor-action]')) return;
       window.location.href = `schedule.html?view=${scheduleView}`;
     });
     document.querySelectorAll('#scheduleSwitch .inline-switch-btn').forEach(btn => {

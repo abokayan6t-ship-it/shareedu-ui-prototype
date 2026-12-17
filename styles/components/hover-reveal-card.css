@@ -2,9 +2,9 @@
 /* MIT License, Copyright (c) gharsh11032000 (Harsh Gupta) */
 
 /* ============================================================
-   Component: Student Hover-Reveal Bento Card (ShareEdu Adapted)
+   Component: Unified Hover-Reveal Bento Card (ShareEdu Adapted)
    ============================================================ */
-.student-hover-card {
+.hover-reveal-card {
   position: relative;
   overflow: hidden;
   transition: transform 0.6s cubic-bezier(0.23, 1, 0.320, 1),
@@ -12,13 +12,13 @@
               border-color 0.35s ease;
 }
 
-.student-hover-card .bento-top,
-.student-hover-card .bento-body {
+.hover-reveal-card .bento-top,
+.hover-reveal-card .bento-body {
   transition: transform 0.6s cubic-bezier(0.23, 1, 0.320, 1),
               opacity 0.45s cubic-bezier(0.23, 1, 0.320, 1);
 }
 
-.student-card-reveal {
+.card-reveal-layer {
   position: absolute;
   top: 50%;
   left: 50%;
@@ -39,19 +39,19 @@
   transition: all 0.6s cubic-bezier(0.23, 1, 0.320, 1);
 }
 
-.student-hover-card.featured .student-card-reveal {
+.hover-reveal-card.featured .card-reveal-layer {
   background: linear-gradient(150deg, #0B253A 0%, #0E4D6E 100%);
   color: #FFFFFF;
 }
 
-.student-reveal-head {
+.reveal-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
 }
 
-.student-reveal-title {
+.reveal-title {
   margin: 0;
   font-size: 13.5px;
   font-weight: 700;
@@ -59,11 +59,11 @@
   line-height: 1.3;
 }
 
-.student-hover-card.featured .student-reveal-title {
+.hover-reveal-card.featured .reveal-title {
   color: #FFFFFF;
 }
 
-.student-reveal-tag {
+.reveal-tag {
   font-size: 11px;
   font-weight: 700;
   padding: 2px 8px;
@@ -73,18 +73,18 @@
   white-space: nowrap;
 }
 
-.student-hover-card.featured .student-reveal-tag {
+.hover-reveal-card.featured .reveal-tag {
   background: rgba(56, 189, 248, 0.22);
   color: #7DD3FC;
 }
 
-.student-reveal-list {
+.reveal-list {
   display: flex;
   flex-direction: column;
   gap: 5px;
 }
 
-.student-reveal-item {
+.reveal-item {
   font-size: 12px;
   line-height: 1.4;
   color: var(--ink-2);
@@ -97,29 +97,29 @@
   text-overflow: ellipsis;
 }
 
-.student-reveal-item strong {
+.reveal-item strong {
   color: var(--ink);
   font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.student-hover-card.featured .student-reveal-item,
-.student-hover-card.featured .student-reveal-item strong {
+.hover-reveal-card.featured .reveal-item,
+.hover-reveal-card.featured .reveal-item strong {
   color: #E0F2FE;
 }
 
-.student-reveal-sub {
+.reveal-sub {
   font-size: 11px;
   color: var(--ink-3);
   flex-shrink: 0;
 }
 
-.student-hover-card.featured .student-reveal-sub {
+.hover-reveal-card.featured .reveal-sub {
   color: #7DD3FC;
 }
 
-.student-reveal-foot {
+.reveal-foot {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -128,11 +128,11 @@
   border-top: 1px dashed rgba(14, 165, 233, 0.22);
 }
 
-.student-hover-card.featured .student-reveal-foot {
+.hover-reveal-card.featured .reveal-foot {
   border-top-color: rgba(125, 211, 252, 0.25);
 }
 
-.student-reveal-next {
+.reveal-next {
   font-size: 11.5px;
   color: var(--ink-3);
   white-space: nowrap;
@@ -140,11 +140,11 @@
   text-overflow: ellipsis;
 }
 
-.student-hover-card.featured .student-reveal-next {
+.hover-reveal-card.featured .reveal-next {
   color: #BAE6FD;
 }
 
-.student-reveal-cta {
+.reveal-cta {
   border: none;
   border-radius: 8px;
   padding: 5px 11px;
@@ -159,31 +159,31 @@
   transition: background 0.2s ease, transform 0.2s ease;
 }
 
-.student-reveal-cta:hover {
+.reveal-cta:hover {
   background: var(--sky-600);
   transform: translateY(-1px);
 }
 
-.student-hover-card.featured .student-reveal-cta {
+.hover-reveal-card.featured .reveal-cta {
   background: #38BDF8;
   color: #082F49;
 }
 
 /* Desktop Hover Activation */
 @media (hover: hover) and (pointer: fine) {
-  .student-hover-card:hover {
+  .hover-reveal-card:hover {
     transform: translateY(-4px) scale(1.01);
     box-shadow: 0 14px 28px rgba(11, 37, 58, 0.14);
     border-color: #7DD3FC;
   }
 
-  .student-hover-card:hover .bento-top,
-  .student-hover-card:hover .bento-body {
+  .hover-reveal-card:hover .bento-top,
+  .hover-reveal-card:hover .bento-body {
     transform: scale(0.9) rotate(-6deg);
     opacity: 0;
   }
 
-  .student-hover-card:hover .student-card-reveal {
+  .hover-reveal-card:hover .card-reveal-layer {
     transform: translate(-50%, -50%) rotate(0deg);
     opacity: 1;
     pointer-events: auto;
@@ -192,7 +192,7 @@
 
 /* Touch / Mobile: Keep Front Card Clean & Tap Opens Drawer */
 @media (hover: none), (pointer: coarse) {
-  .student-card-reveal {
+  .card-reveal-layer {
     display: none;
   }
 }

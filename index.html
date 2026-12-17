@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="styles/components/urgent-tasks.css" />
   <link rel="stylesheet" href="styles/components/comm-hub.css" />
   <link rel="stylesheet" href="styles/components/perf-hub.css" />
+  <link rel="stylesheet" href="styles/components/hover-reveal-card.css" />
 </head>
 <body>
   <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
@@ -143,7 +144,7 @@
 
           <!-- Always-Visible Top Row (3 Equal-Height Primary Cards) -->
           <div class="bento-actions" id="bentoPrimaryGrid">
-            <button class="bento-card featured gs-card" type="button" data-tool="inputs">
+            <div class="bento-card featured gs-card hover-reveal-card" role="button" tabindex="0" aria-label="معاينة إدخالات المعلمين" data-tool="inputs">
               <div class="bento-top">
                 <span class="bento-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></span>
                 <span class="bento-badge" style="background:rgba(56,189,248,0.22); color:#7DD3FC;">أساسي</span>
@@ -152,9 +153,22 @@
                 <div class="bento-title">معاينة إدخالات المعلمين</div>
                 <div class="bento-meta">تحضير الدروس، الواجبات، الخطط وملف الإنجاز</div>
               </div>
-            </button>
+              <div class="card-reveal-layer" aria-hidden="true">
+                <div class="reveal-head">
+                  <p class="reveal-title">أحدث إدخالين للمتابعة</p>
+                  <button class="reveal-cta" type="button" data-supervisor-action="preview-asim">معاينة عاصم الآن</button>
+                </div>
+                <div class="reveal-list">
+                  <div class="reveal-item"><strong>عاصم عبدالله — تحضير متأخر</strong><span class="reveal-sub">70%</span></div>
+                  <div class="reveal-item"><strong>مشعل مفرج — خطة الأسبوع 14</strong><span class="reveal-sub">91% ✓</span></div>
+                </div>
+                <div class="reveal-foot">
+                  <span class="reveal-next">اضغط على البطاقة لاستعراض جميع المعلمين</span>
+                </div>
+              </div>
+            </div>
 
-            <div class="bento-card gs-card" id="scheduleCard" role="group" aria-label="جدول الحصص التفاعلي">
+            <div class="bento-card gs-card hover-reveal-card" id="scheduleCard" role="button" tabindex="0" aria-label="جدول الحصص التفاعلي">
               <div class="bento-top">
                 <span class="bento-icon" style="background:var(--gold-soft); border-color:#FDE68A; color:var(--gold-600);"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg></span>
                 <div style="display:flex; align-items:center; gap:7px;">
@@ -169,9 +183,22 @@
                 <div class="bento-title">جدول الحصص التفاعلي والبدلاء</div>
                 <div class="bento-meta" id="scheduleMeta">فتح جدول حصص اليوم وإسناد البدلاء — اضغط للعرض</div>
               </div>
+              <div class="card-reveal-layer" aria-hidden="true">
+                <div class="reveal-head">
+                  <p class="reveal-title">حصتان بلا بديل اليوم</p>
+                  <button class="reveal-cta" type="button" data-supervisor-action="assign-sub">إسناد بديل الآن</button>
+                </div>
+                <div class="reveal-list">
+                  <div class="reveal-item"><strong>الحصة 3 — العلوم (معلم غائب)</strong><span class="reveal-sub">عاجل</span></div>
+                  <div class="reveal-item"><strong>الحصة 5 — الحاسب (معلم غائب)</strong><span class="reveal-sub">عاجل</span></div>
+                </div>
+                <div class="reveal-foot">
+                  <span class="reveal-next">اضغط لفتح مصفوفة جدول الحصص والبدلاء</span>
+                </div>
+              </div>
             </div>
 
-            <button class="bento-card gs-card" type="button" data-tool="plans">
+            <button class="bento-card gs-card hover-reveal-card" type="button" data-tool="plans">
               <div class="bento-top">
                 <span class="bento-icon" style="background:var(--emerald-soft); border-color:#A7F3D0; color:var(--emerald-600);"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></span>
                 <span class="bento-badge good">82% مكتمل</span>
@@ -181,6 +208,19 @@
                 <div class="bento-meta">19 من 23 خطة مكتملة هذا الأسبوع</div>
                 <div class="mini-progress"><div class="mini-progress-bar"></div></div>
               </div>
+              <div class="card-reveal-layer" aria-hidden="true">
+                <div class="reveal-head">
+                  <p class="reveal-title">ملخص خطط الأسبوع 14</p>
+                  <span class="reveal-tag">82%</span>
+                </div>
+                <div class="reveal-list">
+                  <div class="reveal-item"><strong>خطط مكتملة ومعتمدة</strong><span class="reveal-sub">19 خطة</span></div>
+                  <div class="reveal-item"><strong>خطط بانتظار المراجعة</strong><span class="reveal-sub">4 خطط</span></div>
+                </div>
+                <div class="reveal-foot">
+                  <span class="reveal-next">اضغط لمراجعة الخطط المتبقية</span>
+                </div>
+              </div>
             </button>
           </div>
 
@@ -189,7 +229,7 @@
             <div class="bento-extra-inner">
               <div class="bento-actions" id="bentoExtraGrid">
                 <!-- Card 4: Evaluations -->
-                <div class="bento-card" role="group" aria-label="تقييم أداء المعلمين" data-tool="eval">
+                <div class="bento-card hover-reveal-card" role="group" aria-label="تقييم أداء المعلمين" data-tool="eval">
                   <div class="bento-top">
                     <span class="bento-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
                     <div class="inline-switch" id="evalSwitch">
@@ -201,10 +241,23 @@
                     <div class="bento-title">تقييم أداء المعلمين والزيارات</div>
                     <div class="bento-meta" id="evalMeta">تعبئة استمارة زيارة صفية جديدة للمعلم</div>
                   </div>
+                  <div class="card-reveal-layer" aria-hidden="true">
+                    <div class="reveal-head">
+                      <p class="reveal-title">آخر زيارتين صفيتين</p>
+                      <span class="reveal-tag">تقييم</span>
+                    </div>
+                    <div class="reveal-list">
+                      <div class="reveal-item"><strong>عبدالعزيز صديق — زيارة صفية</strong><span class="reveal-sub">95% ممتاز</span></div>
+                      <div class="reveal-item"><strong>باسل الحربي — متابعة أسبوعية</strong><span class="reveal-sub">81%</span></div>
+                    </div>
+                    <div class="reveal-foot">
+                      <span class="reveal-next">اضغط لفتح استمارة التقييم أو النتائج</span>
+                    </div>
+                  </div>
                 </div>
 
-                <!-- Card 5 (NEW - Real ShareEdu TskID=965/966): Electronic Exams & Class Reports -->
-                <button class="bento-card" type="button" data-tool="exams">
+                <!-- Card 5: Electronic Exams & Class Reports -->
+                <button class="bento-card hover-reveal-card" type="button" data-tool="exams">
                   <div class="bento-top">
                     <span class="bento-icon" style="background:var(--violet-soft); border-color:#E9D5FF; color:var(--violet-600);"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="m9 15 2 2 4-4"/><polyline points="14 2 14 8 20 8"/></svg></span>
                     <span class="bento-badge violet">متوسط 86%</span>
@@ -213,10 +266,23 @@
                     <div class="bento-title">الاختبارات الإلكترونية وتقارير الفصول</div>
                     <div class="bento-meta">تحليل نتائج الاختبارات وبنك الأسئلة للفصول التابعة</div>
                   </div>
+                  <div class="card-reveal-layer" aria-hidden="true">
+                    <div class="reveal-head">
+                      <p class="reveal-title">أبرز نتيجتي اختبارات</p>
+                      <span class="reveal-tag">86%</span>
+                    </div>
+                    <div class="reveal-list">
+                      <div class="reveal-item"><strong>الأمن السيبراني — 3/ث4</strong><span class="reveal-sub">93% ✓</span></div>
+                      <div class="reveal-item"><strong>الفيزياء — 1/ث3 (بحاجة مراجعة)</strong><span class="reveal-sub">69%</span></div>
+                    </div>
+                    <div class="reveal-foot">
+                      <span class="reveal-next">اضغط لعرض تقارير الفصول وبنك الأسئلة</span>
+                    </div>
+                  </div>
                 </button>
 
-                <!-- Card 6 (NEW - Real ShareEdu TskID=100): Teacher Quotas & Schedule Balance -->
-                <button class="bento-card" type="button" data-tool="quotas">
+                <!-- Card 6: Teacher Quotas & Schedule Balance -->
+                <div class="bento-card hover-reveal-card" role="button" tabindex="0" aria-label="أنصبة المعلمين وتوازن الجدول" data-tool="quotas">
                   <div class="bento-top">
                     <span class="bento-icon" style="background:var(--teal-soft); border-color:#99F6E4; color:var(--teal-600);"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span>
                     <span class="bento-badge">2 تنبيه نصاب</span>
@@ -225,10 +291,23 @@
                     <div class="bento-title">أنصبة المعلمين وتوازن الجدول</div>
                     <div class="bento-meta">مطابقة النصاب المعتمد مع الحصص المسندة فعلياً</div>
                   </div>
-                </button>
+                  <div class="card-reveal-layer" aria-hidden="true">
+                    <div class="reveal-head">
+                      <p class="reveal-title">حالة أنصبة المعلمين</p>
+                      <button class="reveal-cta" type="button" data-supervisor-action="open-week">الجدول الأسبوعي</button>
+                    </div>
+                    <div class="reveal-list">
+                      <div class="reveal-item"><strong>معلمون بنصاب متطابق</strong><span class="reveal-sub">6 / 8 ✓</span></div>
+                      <div class="reveal-item"><strong>فروقات نصاب للمراجعة</strong><span class="reveal-sub">2 تنبيه</span></div>
+                    </div>
+                    <div class="reveal-foot">
+                      <span class="reveal-next">اضغط لعرض مقارنة النصاب التفصيلية</span>
+                    </div>
+                  </div>
+                </div>
 
-                <!-- Card 7 (NEW - Real ShareEdu TskID=682/683): Lesson Approval & Passing -->
-                <button class="bento-card" type="button" data-tool="lessons">
+                <!-- Card 7: Lesson Approval & Passing -->
+                <button class="bento-card hover-reveal-card" type="button" data-tool="lessons">
                   <div class="bento-top">
                     <span class="bento-icon" style="background:var(--emerald-soft); border-color:#A7F3D0; color:var(--emerald-600);"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></span>
                     <span class="bento-badge" id="pendingLessonsBadge">5 للاعتماد</span>
@@ -237,10 +316,23 @@
                     <div class="bento-title">اعتماد وتمرير الدروس ومشاهداتها</div>
                     <div class="bento-meta">مراجعة الدروس المرئية المرفوعة وتمريرها للطلاب</div>
                   </div>
+                  <div class="card-reveal-layer" aria-hidden="true">
+                    <div class="reveal-head">
+                      <p class="reveal-title">أحدث درسين للاعتماد</p>
+                      <span class="reveal-tag">5 دروس</span>
+                    </div>
+                    <div class="reveal-list">
+                      <div class="reveal-item"><strong>التشفير في الأمن السيبراني</strong><span class="reveal-sub">جواد الحداد</span></div>
+                      <div class="reveal-item"><strong>هياكل البيانات والقوائم</strong><span class="reveal-sub">عبدالعزيز صديق</span></div>
+                    </div>
+                    <div class="reveal-foot">
+                      <span class="reveal-next">اضغط لمراجعة الدروس واعتمادها</span>
+                    </div>
+                  </div>
                 </button>
 
                 <!-- Card 8: Statistical Reports -->
-                <button class="bento-card" type="button" data-tool="stats">
+                <button class="bento-card hover-reveal-card" type="button" data-tool="stats">
                   <div class="bento-top">
                     <span class="bento-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg></span>
                     <span class="bento-badge">8 تقارير</span>
@@ -249,10 +341,23 @@
                     <div class="bento-title">التحليل الإحصائي وتفاعل اليوم</div>
                     <div class="bento-meta">تقارير اليوم التفصيلية ومقارنة تفاعل المراحل</div>
                   </div>
+                  <div class="card-reveal-layer" aria-hidden="true">
+                    <div class="reveal-head">
+                      <p class="reveal-title">مؤشر تفاعل اليوم</p>
+                      <span class="reveal-tag">8 تقارير</span>
+                    </div>
+                    <div class="reveal-list">
+                      <div class="reveal-item"><strong>أعلى مرحلة تفاعلاً اليوم</strong><span class="reveal-sub">الثانوية</span></div>
+                      <div class="reveal-item"><strong>تقارير التحليل الجاهزة</strong><span class="reveal-sub">محدثة الآن</span></div>
+                    </div>
+                    <div class="reveal-foot">
+                      <span class="reveal-next">اضغط لاستعراض التحليل الإحصائي</span>
+                    </div>
+                  </div>
                 </button>
 
                 <!-- Card 9: Academic Complaints & Accountability -->
-                <button class="bento-card" type="button" data-tool="accountability">
+                <button class="bento-card hover-reveal-card" type="button" data-tool="accountability">
                   <div class="bento-top">
                     <span class="bento-icon" style="background:var(--muted); border-color:var(--border); color:var(--ink-2);"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
                     <span class="bento-badge neutral">0 شكاوى • 1 مساءلة</span>
@@ -260,6 +365,19 @@
                   <div class="bento-body">
                     <div class="bento-title">الشكاوى الأكاديمية والمساءلات</div>
                     <div class="bento-meta">متابعة الشكاوى الواردة وتنبيهات تأخر الإدخال</div>
+                  </div>
+                  <div class="card-reveal-layer" aria-hidden="true">
+                    <div class="reveal-head">
+                      <p class="reveal-title">المتابعة والمساءلات</p>
+                      <span class="reveal-tag">1 تنبيه</span>
+                    </div>
+                    <div class="reveal-list">
+                      <div class="reveal-item"><strong>الشكاوى الأكاديمية الواردة</strong><span class="reveal-sub">0 شكاوى ✓</span></div>
+                      <div class="reveal-item"><strong>مساءلة تأخر إدخال تحضير</strong><span class="reveal-sub">1 نشطة</span></div>
+                    </div>
+                    <div class="reveal-foot">
+                      <span class="reveal-next">اضغط لفتح سجل الشكاوى والمساءلات</span>
+                    </div>
                   </div>
                 </button>
               </div>

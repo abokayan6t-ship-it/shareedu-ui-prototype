@@ -8,7 +8,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <!-- Minimal Stylesheets Only (Zero Heavy Libraries) -->
   <link rel="stylesheet" href="styles/tokens.css" />
   <link rel="stylesheet" href="styles/layout.css" />
   <link rel="stylesheet" href="styles/components/sidebar-topbar.css" />
@@ -70,7 +69,7 @@
           <button class="sidebar-toggle" id="sidebarToggle" type="button" aria-label="طي أو توسيع القائمة الجانبية" aria-expanded="true">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
           </button>
-          <span style="font-weight:700;color:var(--ocean-900);font-size:14px;">الإشراف التربوي / معاينة إدخالات المعلمين</span>
+          <span class="te-breadcrumb">الإشراف التربوي / معاينة إدخالات المعلمين</span>
         </div>
         <div class="topbar-end">
           <button class="profile-trigger" id="profileBtn" type="button" aria-expanded="false" aria-haspopup="true">
@@ -85,74 +84,91 @@
         </div>
       </header>
 
-      <main class="main" style="display:flex;flex-direction:column;gap:14px;">
-        <!-- Page Heading -->
-        <section class="te-page-head">
-          <div class="te-head-start">
-            <button class="te-back-btn" type="button" onclick="window.location.href='index.html'">
+      <main class="main te-main">
+        <!-- STEP 1: Calm On-Demand Teacher Picker -->
+        <section id="tePickerView" class="te-picker-view" aria-label="اختيار المعلم">
+          <div class="te-picker-head">
+            <div>
+              <h1>اختر معلمًا لمراجعة إدخالاته</h1>
+              <p>يتم تحميل بيانات المعلم والتبويب المختار فقط عند الطلب لضمان سرعة التصفح.</p>
+            </div>
+            <button class="te-ghost-link" type="button" onclick="window.location.href='index.html'">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 18 6-6-6-6"/></svg>
               <span>العودة للوحة المشرف</span>
             </button>
-            <div class="te-title-wrap">
-              <h1>معاينة إدخالات المعلمين</h1>
-              <p>مراجعة سريعة لجميع الـ 15 تبويبًا (خفيفة وسريعة للأعداد الكبيرة من المستخدمين)</p>
+          </div>
+
+          <div class="te-picker-toolbar">
+            <div class="te-search-box">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input type="search" id="teTeacherSearch" placeholder="ابحث باسم المعلم أو المادة أو المرحلة..." aria-label="بحث عن معلم" />
+            </div>
+            <div class="te-seg" id="tePickerFilter" role="group" aria-label="تصفية المعلمين">
+              <button type="button" class="te-seg-btn active" data-pfilter="all">الكل</button>
+              <button type="button" class="te-seg-btn" data-pfilter="pending">يحتاج مراجعة</button>
+              <button type="button" class="te-seg-btn" data-pfilter="done">مكتمل</button>
             </div>
           </div>
+
+          <div class="te-teacher-grid" id="teTeacherGrid"></div>
         </section>
 
-        <!-- Clickable KPI Filter Chips -->
-        <section class="te-kpi-row" id="teKpiRow" aria-label="إحصائيات الإدخالات"></section>
-
-        <!-- Compact Filter Bar -->
-        <section class="te-filters" aria-label="تصفية الإدخالات">
-          <div class="te-field">
-            <label for="teTeacher">المعلم</label>
-            <select id="teTeacher"></select>
-          </div>
-          <div class="te-field">
-            <label for="teTerm">الفصل الدراسي</label>
-            <select id="teTerm">
-              <option value="all">كل الفصول</option>
-              <option value="1">الفصل الدراسي الأول</option>
-              <option value="2">الفصل الدراسي الثاني</option>
-            </select>
-          </div>
-          <div class="te-field">
-            <label for="teStatus">الحالة</label>
-            <select id="teStatus">
-              <option value="all">الكل</option>
-              <option value="pending">لم يتم الاطلاع</option>
-              <option value="approved">تم الاطلاع</option>
-              <option value="returned">مُرجع للتعديل</option>
-            </select>
-          </div>
-          <div class="te-field">
-            <label for="teSearch">بحث سريع</label>
-            <input type="search" id="teSearch" placeholder="عنوان الدرس، المادة، أو اسم المعلم..." />
-          </div>
-          <button type="button" class="te-reset-btn" id="teReset">إعادة ضبط</button>
-        </section>
-
-        <!-- 15 Tabs Scrollable Bar with 3 Category Pills -->
-        <section class="te-tabs-shell" aria-label="أنواع الإدخالات">
-          <div class="te-tabs-groups">
-            <div class="te-group-legend" id="teGroupBar"></div>
-            <div class="te-kbd-hint">تنقّل: <kbd>J</kbd>/<kbd>K</kbd> • اعتماد سريع: <kbd>A</kbd></div>
-          </div>
-          <div class="te-tabs-track" id="teTabsTrack" role="tablist"></div>
-        </section>
-
-        <!-- Master-Detail Workspace -->
-        <section class="te-workspace" aria-label="قائمة ومعاينة الإدخالات">
-          <div class="te-master">
-            <div class="te-panel-head">
-              <strong id="teListTitle">الإدخالات</strong>
-              <button type="button" class="te-bulk-btn" id="teBulkApprove">اعتماد المعروض</button>
+        <!-- STEP 2: Calm Focus Review View (Single Teacher, Single Tab On-Demand) -->
+        <section id="teReviewView" class="te-review-view" hidden aria-label="مراجعة إدخالات المعلم">
+          <!-- Single Slim Context Bar -->
+          <div class="te-context-bar">
+            <div class="te-context-start">
+              <button class="te-back-btn" type="button" id="teChangeTeacher">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 18 6-6-6-6"/></svg>
+                <span>تغيير المعلم</span>
+              </button>
+              <div class="te-active-teacher">
+                <span class="te-avatar-sm" id="teActiveAvatar">ج</span>
+                <div>
+                  <strong id="teActiveName">—</strong>
+                  <span id="teActiveMeta">—</span>
+                </div>
+              </div>
             </div>
-            <div class="te-list" id="teList"></div>
+            <div class="te-context-end">
+              <select id="teTerm" class="te-slim-select" aria-label="الفصل الدراسي">
+                <option value="all">كل الفصول</option>
+                <option value="1">الفصل الأول</option>
+                <option value="2">الفصل الثاني</option>
+              </select>
+            </div>
           </div>
 
-          <article class="te-detail" id="teDetail" aria-live="polite"></article>
+          <!-- Minimal 4 Primary Tabs + Clean "More (11)" Menu -->
+          <div class="te-tabbar" role="navigation" aria-label="أقسام الإدخالات">
+            <div class="te-primary-tabs" id="tePrimaryTabs" role="tablist"></div>
+            <div class="te-more-wrap">
+              <button type="button" class="te-more-btn" id="teMoreBtn" aria-expanded="false" aria-haspopup="menu">
+                <span id="teMoreLabel">المزيد (11)</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <div class="te-more-menu" id="teMoreMenu" role="menu" hidden></div>
+            </div>
+          </div>
+
+          <!-- Airy Master-Detail Workspace -->
+          <div class="te-workspace">
+            <aside class="te-master">
+              <div class="te-panel-head">
+                <strong id="teListTitle">الإدخالات</strong>
+                <div class="te-mini-seg" id="teListFilter" role="group" aria-label="حالة القائمة">
+                  <button type="button" class="active" data-sfilter="all">الكل</button>
+                  <button type="button" data-sfilter="pending">جديد</button>
+                </div>
+              </div>
+              <div class="te-list" id="teList"></div>
+              <div class="te-list-foot" id="teListFoot" hidden>
+                <button type="button" class="te-load-more" id="teLoadMore">عرض المزيد</button>
+              </div>
+            </aside>
+
+            <article class="te-detail" id="teDetail" aria-live="polite"></article>
+          </div>
         </section>
 
         <footer class="workspace-footer">
@@ -167,7 +183,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <!-- Minimal Scripts Only (Zero Heavy Libs) -->
   <script src="scripts/core.js"></script>
   <script src="scripts/teacher-entries-data.js"></script>
   <script src="scripts/teacher-entries-app.js"></script>

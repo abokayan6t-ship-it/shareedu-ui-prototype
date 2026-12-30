@@ -189,7 +189,65 @@
   color: #E0F2FE;
 }
 
+/* ---------- Hero Strip & KPI Chips ---------- */
+:root[data-theme="dark"] .hero-strip {
+  background: linear-gradient(125deg, #0D1F33 0%, #0F2B44 65%, #0C3A58 100%);
+  border-color: rgba(56, 189, 248, 0.25);
+}
+:root[data-theme="dark"] .hero-info h1 {
+  color: #F1F5F9;
+}
+:root[data-theme="dark"] .hero-info p {
+  color: #CBD5E1;
+}
+:root[data-theme="dark"] .role-badge {
+  background: rgba(56, 189, 248, 0.16);
+  color: #7DD3FC;
+  border: 1px solid rgba(56, 189, 248, 0.25);
+}
+:root[data-theme="dark"] .kpi-strip {
+  background: rgba(9, 20, 34, 0.85);
+  border-color: rgba(56, 189, 248, 0.22);
+}
+:root[data-theme="dark"] .kpi-chip {
+  border-left-color: #1F344C;
+}
+:root[data-theme="dark"] .kpi-chip .kpi-label {
+  color: #94A3B8;
+}
+:root[data-theme="dark"] .kpi-chip .kpi-val {
+  color: #F1F5F9;
+}
+:root[data-theme="dark"] .kpi-chip.good .kpi-val {
+  color: #34D399;
+}
+:root[data-theme="dark"] .kpi-chip.warn .kpi-val {
+  color: #FBBF24;
+}
+
 /* ---------- Bento Cards & Hover-Reveal Layer ---------- */
+:root[data-theme="dark"] .bento-expander-line {
+  background: linear-gradient(90deg, transparent 0%, #243C57 50%, transparent 100%);
+}
+:root[data-theme="dark"] .bento-expander-btn {
+  background: #0F1E30;
+  border-color: rgba(56, 189, 248, 0.30);
+  color: #E0F2FE;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+:root[data-theme="dark"] .bento-expander-btn:hover {
+  background: #0284C7;
+  border-color: #38BDF8;
+  color: #FFFFFF;
+}
+:root[data-theme="dark"] .bento-expander-count {
+  background: rgba(56, 189, 248, 0.16);
+  color: #7DD3FC;
+}
+:root[data-theme="dark"] .bento-chevron-wrap {
+  background: rgba(56, 189, 248, 0.14);
+  color: #7DD3FC;
+}
 :root[data-theme="dark"] .bento-card {
   background: var(--card);
   border-color: var(--border);
@@ -269,6 +327,7 @@
 
 /* ---------- Ops Cards, Urgent Tasks, Comm Hub, Perf Hub ---------- */
 :root[data-theme="dark"] .ops-card,
+:root[data-theme="dark"] .data-card,
 :root[data-theme="dark"] .perf-card,
 :root[data-theme="dark"] .chart-card,
 :root[data-theme="dark"] .table-card,
@@ -277,14 +336,34 @@
   border-color: var(--border);
   color: var(--ink);
 }
-:root[data-theme="dark"] .task-card {
+:root[data-theme="dark"] .data-card-header {
+  border-bottom-color: var(--border);
+}
+:root[data-theme="dark"] .data-card-title,
+:root[data-theme="dark"] .chart-pane-title,
+:root[data-theme="dark"] .teacher-cell,
+:root[data-theme="dark"] .meter-val {
+  color: #F1F5F9;
+}
+:root[data-theme="dark"] .task-card,
+:root[data-theme="dark"] .quick-item {
   background: #132539;
   border-color: var(--border);
-  color: var(--ink);
+  color: #F1F5F9;
 }
-:root[data-theme="dark"] .task-card:hover {
+:root[data-theme="dark"] .task-card:hover,
+:root[data-theme="dark"] .quick-item:hover {
   background: #183049;
   border-color: rgba(56, 189, 248, 0.45);
+  color: #FFFFFF;
+}
+:root[data-theme="dark"] .quick-icon {
+  background: #0F1E30;
+  border-color: var(--border);
+  color: #38BDF8;
+}
+:root[data-theme="dark"] .quick-sub {
+  color: #94A3B8;
 }
 :root[data-theme="dark"] .task-card.urgent {
   background: rgba(245, 158, 11, 0.08);
@@ -299,13 +378,62 @@
   background: var(--gold-soft);
   color: #FCD34D;
 }
+:root[data-theme="dark"] .live-badge {
+  background: var(--emerald-soft);
+  color: #6EE7B7;
+}
+:root[data-theme="dark"] .mini-input,
+:root[data-theme="dark"] .mini-select,
 :root[data-theme="dark"] .comm-tab,
 :root[data-theme="dark"] .filter-chip,
 :root[data-theme="dark"] .perf-search,
 :root[data-theme="dark"] .perf-select {
   background: #132539;
   border-color: var(--border);
-  color: var(--ink-2);
+  color: #F1F5F9;
+}
+:root[data-theme="dark"] .mini-input::placeholder {
+  color: #94A3B8;
+}
+:root[data-theme="dark"] .perf-table-pane {
+  border-left-color: var(--border);
+}
+:root[data-theme="dark"] .perf-chart-pane {
+  background: linear-gradient(180deg, #0D1B2C 0%, #0A1624 100%);
+  border-color: var(--border);
+}
+:root[data-theme="dark"] .segmented {
+  background: #132539;
+  border-color: var(--border);
+}
+:root[data-theme="dark"] .seg-btn {
+  color: #94A3B8;
+}
+:root[data-theme="dark"] .seg-btn.active {
+  background: #0C3A58;
+  color: #E0F2FE;
+}
+:root[data-theme="dark"] .row-action-btn {
+  background: #132539;
+  border-color: var(--border);
+  color: #7DD3FC;
+}
+:root[data-theme="dark"] .row-action-btn:hover {
+  background: #0284C7;
+  border-color: #38BDF8;
+  color: #FFFFFF;
+}
+:root[data-theme="dark"] .status-pill.excellent {
+  background: var(--emerald-soft);
+  color: #6EE7B7;
+}
+:root[data-theme="dark"] .status-pill.good {
+  background: var(--sky-soft);
+  color: #7DD3FC;
+}
+:root[data-theme="dark"] .status-pill.needs {
+  background: var(--gold-soft);
+  color: #FCD34D;
 }
 :root[data-theme="dark"] .comm-item,
 :root[data-theme="dark"] .perf-row {
@@ -324,6 +452,22 @@
 }
 :root[data-theme="dark"] .perf-table tbody tr:hover td {
   background: rgba(56, 189, 248, 0.08);
+}
+:root[data-theme="dark"] .perf-table tbody tr.selected td {
+  background: rgba(14, 165, 233, 0.14);
+}
+:root[data-theme="dark"] .drawer-score-box .val {
+  color: #F1F5F9;
+}
+:root[data-theme="dark"] .btn-secondary {
+  background: #16283D;
+  border-color: var(--border);
+  color: #E2E8F0;
+}
+:root[data-theme="dark"] .mini-approve-btn {
+  background: var(--emerald-soft);
+  border-color: rgba(52, 211, 153, 0.35);
+  color: #6EE7B7;
 }
 
 /* ApexCharts Tooltip & Legend in Dark Mode */

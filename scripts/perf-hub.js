@@ -175,7 +175,7 @@
       if (apexChart) {
         apexChart.updateOptions({
           colors,
-          xaxis: { categories, labels: options.xaxis.labels },
+          xaxis: { min: 0, max: 100, tickAmount: 4, categories, labels: options.xaxis.labels },
           yaxis: options.yaxis,
           grid: options.grid,
           tooltip: options.tooltip,

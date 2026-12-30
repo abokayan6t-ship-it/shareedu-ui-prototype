@@ -151,9 +151,7 @@
       e.stopPropagation();
       const action = btn.getAttribute('data-supervisor-action');
       if (action === 'preview-asim') {
-        if (window.ShareEduPerf && typeof window.ShareEduPerf.openDrawer === 'function') {
-          window.ShareEduPerf.openDrawer(7);
-        }
+        window.location.href = 'teacher-entries.html?teacher=jawad&tab=prep';
       } else if (action === 'assign-sub') {
         window.location.href = 'schedule.html?view=day';
       } else if (action === 'open-week') {
@@ -165,6 +163,10 @@
   document.querySelectorAll('.bento-actions [data-tool]').forEach(el => {
     el.addEventListener('click', e => {
       if (e.target.closest('.inline-switch') || e.target.closest('[data-supervisor-action]')) return;
+      if (el.dataset.tool === 'inputs') {
+        window.location.href = 'teacher-entries.html';
+        return;
+      }
       openToolDrawer(el.dataset.tool);
     });
   });

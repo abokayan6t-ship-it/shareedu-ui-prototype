@@ -132,8 +132,43 @@
     return next;
   }
 
-  function toggleTheme() {
-    return applyTheme(getTheme() === 'dark' ? 'light' : 'dark');
+  function toggleTheme(event) {
+    const next = getTheme() === 'dark' ? 'light' : 'dark';
+    const supportsVT = typeof document.startViewTransition === 'function' && !reducedMotion;
+    if (!supportsVT) return applyTheme(next);
+
+    let x = window.innerWidth / 2;
+    let y = 36;
+    const trigger = event && event.currentTarget ? event.currentTarget : document.querySelector('.theme-toggle-btn');
+    if (trigger && typeof trigger.getBoundingClientRect === 'function') {
+      const rect = trigger.getBoundingClientRect();
+      x = rect.left + rect.width / 2;
+      y = rect.top + rect.height / 2;
+    }
+    const endRadius = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y)
+    );
+
+    const transition = document.startViewTransition(() => {
+      applyTheme(next);
+    });
+    transition.ready.then(() => {
+      document.documentElement.animate(
+        {
+          clipPath: [
+            `circle(0px at ${x}px ${y}px)`,
+            `circle(${endRadius}px at ${x}px ${y}px)`
+          ]
+        },
+        {
+          duration: 520,
+          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+          pseudoElement: '::view-transition-new(root)'
+        }
+      );
+    }).catch(() => {});
+    return next;
   }
 
   function injectThemeToggle() {

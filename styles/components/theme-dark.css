@@ -814,9 +814,28 @@
   background: #132539;
   color: var(--ink);
 }
-:root[data-theme="dark"] .timetable tbody th {
+:root[data-theme="dark"] .timetable tbody th,
+:root[data-theme="dark"] .timetable td.teacher-cell {
   background: #0F1E30;
   color: var(--ink);
+}
+:root[data-theme="dark"] .timetable tr:hover td.teacher-cell,
+:root[data-theme="dark"] .timetable tr:hover tbody th {
+  background: #162B42;
+  color: #FFFFFF;
+}
+:root[data-theme="dark"] .sub-candidate {
+  background: #132539;
+  border-color: var(--border);
+  color: var(--ink);
+}
+:root[data-theme="dark"] .sub-candidate:hover {
+  background: #183049;
+  border-color: rgba(56, 189, 248, 0.45);
+}
+:root[data-theme="dark"] .sub-candidate.recommended {
+  background: rgba(14, 165, 233, 0.14);
+  border-color: rgba(56, 189, 248, 0.4);
 }
 :root[data-theme="dark"] .lesson-slot,
 :root[data-theme="dark"] .week-slot {

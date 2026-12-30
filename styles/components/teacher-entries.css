@@ -772,6 +772,6 @@
 }
 @media (max-width: 680px) {
   .te-detail-body, .te-review-box { padding: 15px; }
-  .te-more-menu { left: auto; right: 0; width: 240px; }
+  .te-more-menu { left: 0; right: auto; width: 250px; max-width: calc(100vw - 24px); }
   .te-picker-head h1 { font-size: 19px; }
 }

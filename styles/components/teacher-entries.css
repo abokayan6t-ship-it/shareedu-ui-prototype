@@ -284,20 +284,23 @@
   font-weight: 600;
 }
 
-/* 4 Primary Tabs + Clean "More (11)" Popover */
+/* Adaptive Priority+ Tab Bar + Clean "More (N)" Popover */
 .te-tabbar {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 10px;
   border-bottom: 1px solid var(--border);
   padding-bottom: 8px;
 }
 
 .te-primary-tabs {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
   gap: 6px;
 }
 
@@ -312,6 +315,8 @@
   color: var(--ink-2);
   font-size: 13px;
   font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
   transition: background 150ms ease, color 150ms ease;
 }
@@ -348,6 +353,7 @@
 
 .te-more-wrap {
   position: relative;
+  flex-shrink: 0;
 }
 .te-more-btn {
   display: inline-flex;
@@ -361,6 +367,7 @@
   color: var(--ink-2);
   font-size: 12.5px;
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
 }
 .te-more-btn.active-extra {

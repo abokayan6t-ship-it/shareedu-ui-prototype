@@ -2,7 +2,7 @@
    ShareEdu — Teacher Entries Preview App v2 (On-Demand, Calm)
    - Step 1: Lightweight Teacher Picker (zero entries rendered)
    - Step 2: Single Teacher + Single Tab (lazy + paginated)
-   - 4 Primary Tabs + Clean "More (11)" Popover
+   - Adaptive Priority+ Tab Bar (auto-fits width, pending first)
    - Summary-First Detail + Collapsible <details> Full Info
    - Event Delegation + 150ms Debounce + localStorage + J/K/A
    ============================================================ */
@@ -15,7 +15,12 @@
 
   const STORAGE_KEY = 'shareedu_te_state_v1';
   const PAGE_SIZE = 10;
-  const PRIMARY_TAB_IDS = ['prep', 'worksheets', 'weekly', 'exams'];
+  const PRIORITY_ORDER = [
+    'prep', 'worksheets', 'weekly', 'exams', 'hw',
+    'finals', 'curriculum', 'followup', 'activities', 'general',
+    'projects', 'assessments', 'library', 'portfolio', 'cv'
+  ];
+  const PRIORITY_RANK = Object.fromEntries(PRIORITY_ORDER.map((id, i) => [id, i]));
 
   const showToast = (msg) => (core && typeof core.showToast === 'function' ? core.showToast(msg) : null);
 
@@ -70,7 +75,9 @@
     activeName: document.getElementById('teActiveName'),
     activeMeta: document.getElementById('teActiveMeta'),
     termSel: document.getElementById('teTerm'),
+    tabbar: document.querySelector('.te-tabbar'),
     primaryTabs: document.getElementById('tePrimaryTabs'),
+    moreWrap: document.querySelector('.te-more-wrap'),
     moreBtn: document.getElementById('teMoreBtn'),
     moreLabel: document.getElementById('teMoreLabel'),
     moreMenu: document.getElementById('teMoreMenu'),
@@ -164,23 +171,84 @@
     els.activeMeta.textContent = `${t.subject} • ${t.stage}`;
   }
 
+  function getTabButtonHtml(tab, count, pending) {
+    const isActive = state.tab === tab.id;
+    return `
+      <button type="button" class="te-tab ${isActive ? 'active' : ''}" data-tab="${tab.id}" role="tab" aria-selected="${isActive}">
+        <span>${esc(tab.label)}</span>
+        <span class="te-tab-dot ${pending ? 'pending' : ''}">${count}</span>
+      </button>`;
+  }
+
   function renderTabs() {
-    const tabCount = (id) => entries.filter(e =>
-      e.teacherId === state.teacherId && e.tab === id && (state.term === 'all' || e.term === state.term)
-    );
+    if (!state.teacherId) return;
 
-    els.primaryTabs.innerHTML = PRIMARY_TAB_IDS.map(id => {
-      const tab = tabMap[id];
-      const all = tabCount(id);
-      const pending = all.filter(e => e.status === 'pending').length;
-      return `
-        <button type="button" class="te-tab ${state.tab === id ? 'active' : ''}" data-tab="${id}" role="tab" aria-selected="${state.tab === id}">
-          <span>${esc(tab.label)}</span>
-          <span class="te-tab-dot ${pending ? 'pending' : ''}">${all.length}</span>
-        </button>`;
-    }).join('');
+    const counts = {};
+    DATA.ENTRY_TABS.forEach(t => { counts[t.id] = { total: 0, pending: 0 }; });
+    entries.forEach(e => {
+      if (e.teacherId !== state.teacherId) return;
+      if (state.term !== 'all' && e.term !== state.term) return;
+      const bucket = counts[e.tab];
+      if (!bucket) return;
+      bucket.total += 1;
+      if (e.status === 'pending') bucket.pending += 1;
+    });
 
-    const extras = DATA.ENTRY_TABS.filter(t => !PRIMARY_TAB_IDS.includes(t.id));
+    // Priority+: pending tabs first, then tabs with entries, then default order
+    const ordered = [...DATA.ENTRY_TABS].sort((a, b) => {
+      const ca = counts[a.id];
+      const cb = counts[b.id];
+      const pa = ca.pending > 0 ? 1 : 0;
+      const pb = cb.pending > 0 ? 1 : 0;
+      if (pa !== pb) return pb - pa;
+      const ha = ca.total > 0 ? 1 : 0;
+      const hb = cb.total > 0 ? 1 : 0;
+      if (ha !== hb) return hb - ha;
+      return (PRIORITY_RANK[a.id] ?? 99) - (PRIORITY_RANK[b.id] ?? 99);
+    });
+
+    // Render all tabs once to measure their real widths against available space
+    els.primaryTabs.innerHTML = ordered.map(t => getTabButtonHtml(t, counts[t.id].total, counts[t.id].pending)).join('');
+    if (els.moreWrap) els.moreWrap.hidden = false;
+    els.moreLabel.textContent = `المزيد (${ordered.length})`;
+    els.moreBtn.classList.remove('active-extra');
+
+    const tabbarWidth = els.tabbar ? els.tabbar.clientWidth : els.primaryTabs.clientWidth;
+    const gap = 6;
+    const btnNodes = Array.from(els.primaryTabs.children);
+    const totalAllWidth = btnNodes.reduce((sum, el, i) => sum + el.offsetWidth + (i > 0 ? gap : 0), 0);
+
+    let fitCount = ordered.length;
+    if (tabbarWidth > 0 && totalAllWidth > tabbarWidth) {
+      const moreWidth = (els.moreWrap ? els.moreWrap.offsetWidth : 108) + 12;
+      const available = Math.max(0, tabbarWidth - moreWidth);
+      let used = 0;
+      fitCount = 0;
+      for (let i = 0; i < btnNodes.length; i++) {
+        const w = btnNodes[i].offsetWidth + (i > 0 ? gap : 0);
+        if (used + w <= available || fitCount === 0) {
+          used += w;
+          fitCount += 1;
+        } else {
+          break;
+        }
+      }
+    }
+
+    const extras = ordered.slice(fitCount);
+    // Remove overflowing buttons from the primary bar (keep already-rendered DOM)
+    for (let i = btnNodes.length - 1; i >= fitCount; i--) {
+      btnNodes[i].remove();
+    }
+
+    if (!extras.length) {
+      if (els.moreWrap) els.moreWrap.hidden = true;
+      els.moreMenu.innerHTML = '';
+      setMoreOpen(false);
+      return;
+    }
+
+    if (els.moreWrap) els.moreWrap.hidden = false;
     const activeExtra = extras.find(t => t.id === state.tab);
     els.moreBtn.classList.toggle('active-extra', Boolean(activeExtra));
     els.moreLabel.textContent = activeExtra ? activeExtra.label : `المزيد (${extras.length})`;
@@ -194,8 +262,8 @@
       const items = extras.filter(t => t.group === g.key);
       if (!items.length) return '';
       return `<div class="te-more-group">${g.title}</div>` + items.map(t => {
-        const c = tabCount(t.id).length;
-        return `<button type="button" class="te-more-item ${state.tab === t.id ? 'active' : ''}" data-tab="${t.id}" role="menuitem"><span>${esc(t.label)}</span><span class="te-tab-dot">${c}</span></button>`;
+        const c = counts[t.id];
+        return `<button type="button" class="te-more-item ${state.tab === t.id ? 'active' : ''}" data-tab="${t.id}" role="menuitem"><span>${esc(t.label)}</span><span class="te-tab-dot ${c.pending ? 'pending' : ''}">${c.total}</span></button>`;
       }).join('');
     }).join('');
   }
@@ -438,14 +506,42 @@
     state.pageLimit = PAGE_SIZE;
     state.statusFilter = 'all';
     els.listFilter.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.sfilter === 'all'));
-    toggleViews();
+    let resizeRaf = null;
+  function scheduleTabReflow() {
+    if (!state.teacherId || resizeRaf) return;
+    resizeRaf = requestAnimationFrame(() => {
+      resizeRaf = null;
+      renderTabs();
+    });
+  }
+  if (typeof ResizeObserver === 'function' && els.tabbar) {
+    new ResizeObserver(scheduleTabReflow).observe(els.tabbar);
+  } else {
+    window.addEventListener('resize', scheduleTabReflow);
+  }
+
+  toggleViews();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 
   els.changeTeacher.addEventListener('click', () => {
     state.teacherId = null;
     setMoreOpen(false);
-    toggleViews();
+    let resizeRaf = null;
+  function scheduleTabReflow() {
+    if (!state.teacherId || resizeRaf) return;
+    resizeRaf = requestAnimationFrame(() => {
+      resizeRaf = null;
+      renderTabs();
+    });
+  }
+  if (typeof ResizeObserver === 'function' && els.tabbar) {
+    new ResizeObserver(scheduleTabReflow).observe(els.tabbar);
+  } else {
+    window.addEventListener('resize', scheduleTabReflow);
+  }
+
+  toggleViews();
   });
 
   els.termSel.addEventListener('change', () => {
@@ -529,6 +625,20 @@
       setMoreOpen(false);
     }
   });
+
+  let resizeRaf = null;
+  function scheduleTabReflow() {
+    if (!state.teacherId || resizeRaf) return;
+    resizeRaf = requestAnimationFrame(() => {
+      resizeRaf = null;
+      renderTabs();
+    });
+  }
+  if (typeof ResizeObserver === 'function' && els.tabbar) {
+    new ResizeObserver(scheduleTabReflow).observe(els.tabbar);
+  } else {
+    window.addEventListener('resize', scheduleTabReflow);
+  }
 
   toggleViews();
 })();

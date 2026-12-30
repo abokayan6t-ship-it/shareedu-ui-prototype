@@ -24,10 +24,17 @@
 
   const drafts = loadDrafts();
   const params = new URLSearchParams(window.location.search);
-  const validTabIds = DATA.TABS.map(t => t.id);
+  const pageMode = document.body.dataset.page || 'worksheets';
+  const PAGE_TABS = {
+    worksheets: ['worksheets', 'activities'],
+    homework:   ['homework'],
+    exams:      ['exams', 'measurements']
+  };
+  const visibleTabIds = PAGE_TABS[pageMode] || ['worksheets'];
+  const visibleTabs = DATA.TABS.filter(t => visibleTabIds.includes(t.id));
 
   const state = {
-    tab: validTabIds.includes(params.get('tab')) ? params.get('tab') : 'worksheets',
+    tab: visibleTabIds.includes(params.get('tab')) ? params.get('tab') : visibleTabIds[0],
     scope: params.get('scope') === 'archive' ? 'archive' : 'active',
     term: 'all',
     subject: 'all',
@@ -77,19 +84,48 @@
   }
 
   function renderKpis() {
-    const wsActive = DATA.WORKSHEETS.filter(x => x.scope === 'active').length;
-    const actActive = DATA.ACTIVITIES.filter(x => x.scope === 'active').length;
-    const hwActive = DATA.HOMEWORK.filter(x => x.scope === 'active').length;
+    if (pageMode === 'worksheets') {
+      const wsActive = DATA.WORKSHEETS.filter(x => x.scope === 'active').length;
+      const wsArch = DATA.WORKSHEETS.filter(x => x.scope === 'archive').length;
+      const actActive = DATA.ACTIVITIES.filter(x => x.scope === 'active').length;
+      const actArch = DATA.ACTIVITIES.filter(x => x.scope === 'archive').length;
+      els.kpiRow.innerHTML = `
+        <div class="st-kpi teal"><span>أوراق عمل نشطة</span><strong>${wsActive}</strong></div>
+        <div class="st-kpi sky"><span>أوراق عمل مؤرشفة</span><strong>${wsArch}</strong></div>
+        <div class="st-kpi gold"><span>مهام وأنشطة نشطة</span><strong>${actActive}</strong></div>
+        <div class="st-kpi violet"><span>مهام مؤرشفة</span><strong>${actArch}</strong></div>`;
+      return;
+    }
+    if (pageMode === 'homework') {
+      const hwActive = DATA.HOMEWORK.filter(x => x.scope === 'active');
+      const hwArch = DATA.HOMEWORK.filter(x => x.scope === 'archive');
+      const totalCorrect = DATA.HOMEWORK.reduce((s, x) => s + (x.correct || 0), 0);
+      const totalQ = DATA.HOMEWORK.reduce((s, x) => s + (x.total || 0), 0);
+      const pct = totalQ ? Math.round((totalCorrect / totalQ) * 100) : 0;
+      els.kpiRow.innerHTML = `
+        <div class="st-kpi sky"><span>واجبات اليوم</span><strong>${hwActive.length}</strong></div>
+        <div class="st-kpi teal"><span>الواجبات المؤرشفة</span><strong>${hwArch.length}</strong></div>
+        <div class="st-kpi gold"><span>نسبة الدقة</span><strong>${pct}%</strong></div>
+        <div class="st-kpi violet"><span>إجابات صحيحة</span><strong>${totalCorrect}</strong></div>`;
+      return;
+    }
     const exActive = DATA.EXAMS.filter(x => x.scope === 'active').length;
+    const exArch = DATA.EXAMS.filter(x => x.scope === 'archive').length;
+    const withRep = DATA.EXAMS.filter(x => x.hasReport).length;
+    const measCount = DATA.MEASUREMENTS.today.length + DATA.MEASUREMENTS.archive.length;
     els.kpiRow.innerHTML = `
-      <div class="st-kpi teal"><span>أوراق العمل النشطة</span><strong>${wsActive}</strong></div>
-      <div class="st-kpi gold"><span>المهام والأنشطة</span><strong>${actActive}</strong></div>
-      <div class="st-kpi sky"><span>الواجبات الإلكترونية</span><strong>${hwActive}</strong></div>
-      <div class="st-kpi violet"><span>اختبارات اليوم</span><strong>${exActive}</strong></div>`;
+      <div class="st-kpi violet"><span>اختبارات اليوم</span><strong>${exActive}</strong></div>
+      <div class="st-kpi sky"><span>الاختبارات المنتهية</span><strong>${exArch}</strong></div>
+      <div class="st-kpi teal"><span>بتقرير تفصيلي</span><strong>${withRep}</strong></div>
+      <div class="st-kpi gold"><span>القياس والتقويم</span><strong>${measCount}</strong></div>`;
   }
 
   function renderTabs() {
-    els.tabs.innerHTML = DATA.TABS.map(t => {
+    if (visibleTabs.length <= 1) {
+      els.tabs.innerHTML = '';
+      return;
+    }
+    els.tabs.innerHTML = visibleTabs.map(t => {
       const count = t.id === 'measurements'
         ? DATA.MEASUREMENTS.today.length
         : getTabDataset(t.id).filter(x => x.scope === 'active').length;
@@ -100,10 +136,6 @@
           <span class="te-tab-dot ${count ? 'pending' : ''}">${count}</span>
         </button>`;
     }).join('');
-
-    document.querySelectorAll('[data-nav-tab]').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.navTab === state.tab);
-    });
   }
 
   function getFilteredItems() {
@@ -316,8 +348,8 @@
       return;
     }
 
-    els.workspace.hidden = false;
-    els.measureView.hidden = true;
+    if (els.workspace) els.workspace.hidden = false;
+    if (els.measureView) els.measureView.hidden = true;
     els.scopeFilter.querySelectorAll('button').forEach(b => {
       b.classList.toggle('active', b.dataset.scope === state.scope);
     });
@@ -370,7 +402,7 @@
 
   /* ---------- Event Delegation ---------- */
   function switchTab(tabId) {
-    if (!validTabIds.includes(tabId)) return;
+    if (!visibleTabIds.includes(tabId)) return;
     state.tab = tabId;
     state.selectedId = null;
     if (tabId === 'exams') {
@@ -398,12 +430,14 @@
     render();
   });
 
-  els.measureView.addEventListener('click', e => {
-    const btn = e.target.closest('[data-mscope]');
-    if (!btn) return;
-    state.scope = btn.dataset.mscope;
-    renderMeasurements();
-  });
+  if (els.measureView) {
+    els.measureView.addEventListener('click', e => {
+      const btn = e.target.closest('[data-mscope]');
+      if (!btn) return;
+      state.scope = btn.dataset.mscope;
+      renderMeasurements();
+    });
+  }
 
   let searchTimer = null;
   els.search.addEventListener('input', () => {

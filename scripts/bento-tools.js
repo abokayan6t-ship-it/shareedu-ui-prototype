@@ -167,6 +167,10 @@
         window.location.href = 'teacher-entries.html';
         return;
       }
+      if (el.dataset.tool === 'plans') {
+        window.location.href = 'teacher-entries.html?tab=weekly';
+        return;
+      }
       openToolDrawer(el.dataset.tool);
     });
   });

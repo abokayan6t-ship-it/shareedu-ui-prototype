@@ -339,16 +339,18 @@
         series.push({ name: 'أوراق العمل', data: subjects.map((s) => s.sheets * 20) });
       }
 
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
       const opts = {
         chart: { type: 'bar', height: 260, toolbar: { show: false }, fontFamily: 'IBM Plex Sans Arabic, sans-serif' },
         series,
         colors: ['#0284C7', '#0D9488'],
         plotOptions: { bar: { borderRadius: 6, columnWidth: '48%' } },
         dataLabels: { enabled: false },
-        xaxis: { categories: labels, labels: { style: { fontSize: '11px' } } },
-        yaxis: { max: 100 },
-        legend: { position: 'top', horizontalAlign: 'right' },
-        grid: { borderColor: '#E2E8F0', strokeDashArray: 4 }
+        xaxis: { categories: labels, labels: { style: { fontSize: '11px', colors: isDark ? '#CBD5E1' : '#334155' } } },
+        yaxis: { max: 100, labels: { style: { colors: isDark ? '#94A3B8' : '#475569' } } },
+        tooltip: { theme: isDark ? 'dark' : 'light' },
+        legend: { position: 'top', horizontalAlign: 'right', labels: { colors: isDark ? '#CBD5E1' : '#334155' } },
+        grid: { borderColor: isDark ? '#1F344C' : '#E2E8F0', strokeDashArray: 4 }
       };
 
       if (chart) {
@@ -358,6 +360,8 @@
         chart.render();
       }
     }
+
+    window.addEventListener('shareedu:themechange', () => { if (chart) render(); });
 
     loadScript('vendor/apexcharts.min.js', 'https://cdn.jsdelivr.net/npm/apexcharts@3.49.1/dist/apexcharts.min.js')
       .then(render)

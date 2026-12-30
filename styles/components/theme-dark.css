@@ -470,9 +470,18 @@
   color: #6EE7B7;
 }
 
-/* ApexCharts Tooltip & Legend in Dark Mode */
+/* ApexCharts Tooltip, Axis Labels & Grid in Dark Mode */
 :root[data-theme="dark"] .apexcharts-legend-text {
   color: #CBD5E1 !important;
+}
+:root[data-theme="dark"] .apexcharts-xaxis-label,
+:root[data-theme="dark"] .apexcharts-yaxis-label {
+  fill: #CBD5E1 !important;
+}
+:root[data-theme="dark"] .apexcharts-gridline,
+:root[data-theme="dark"] .apexcharts-xaxis line,
+:root[data-theme="dark"] .apexcharts-yaxis line {
+  stroke: #1F344C !important;
 }
 :root[data-theme="dark"] .apexcharts-tooltip {
   background: #0F1E30 !important;
@@ -611,6 +620,15 @@
   background: var(--sky-soft);
   color: #7DD3FC;
 }
+:root[data-theme="dark"] .te-panel-head {
+  background: #0C1826;
+  border-bottom-color: var(--border);
+}
+:root[data-theme="dark"] .te-list-item {
+  background: transparent;
+  border-bottom-color: var(--border);
+  color: var(--ink);
+}
 :root[data-theme="dark"] .te-list-item:hover {
   background: #132539;
 }
@@ -631,8 +649,15 @@
 }
 :root[data-theme="dark"] .te-details-toggle summary {
   color: #BAE6FD;
+  background: transparent;
+}
+:root[data-theme="dark"] .te-details-toggle[open] summary {
+  background: #16283D;
+  border-bottom-color: var(--border);
 }
 :root[data-theme="dark"] .te-details-inner {
+  background: #0F1E30;
+  color: var(--ink);
   border-top-color: var(--border);
 }
 :root[data-theme="dark"] .te-table th {
@@ -641,6 +666,7 @@
   border-color: var(--border);
 }
 :root[data-theme="dark"] .te-table td {
+  background: transparent;
   border-color: var(--border);
   color: var(--ink-2);
 }
@@ -693,7 +719,17 @@
 }
 
 /* ---------- Schedule Page (schedule.html) ---------- */
-:root[data-theme="dark"] .filter-card,
+:root[data-theme="dark"] .filter-card {
+  background: linear-gradient(125deg, #0D1F33 0%, #0F2B44 72%, #0C3A58 100%);
+  border-color: rgba(56, 189, 248, 0.25);
+  color: var(--ink);
+}
+:root[data-theme="dark"] .page-head h1 {
+  color: #F1F5F9;
+}
+:root[data-theme="dark"] .page-head .sub-meta {
+  color: #CBD5E1;
+}
 :root[data-theme="dark"] .matrix-card,
 :root[data-theme="dark"] .kpi-strip,
 :root[data-theme="dark"] .sub-section {
@@ -709,6 +745,13 @@
   border-color: var(--border);
   color: var(--ink-2);
 }
+:root[data-theme="dark"] .filters-grid {
+  background: rgba(10, 22, 36, 0.78);
+  border-color: var(--border);
+}
+:root[data-theme="dark"] .filters-grid label {
+  color: #CBD5E1;
+}
 :root[data-theme="dark"] .filters-grid select,
 :root[data-theme="dark"] .filters-grid input {
   background: #132539;
@@ -718,6 +761,36 @@
 :root[data-theme="dark"] .kpi-cell {
   border-color: var(--border);
   color: var(--ink);
+}
+:root[data-theme="dark"] .kpi-cell:hover {
+  background: #16283D;
+}
+:root[data-theme="dark"] .kpi-cell .k-label {
+  color: #94A3B8;
+}
+:root[data-theme="dark"] .kpi-cell .k-val {
+  color: #F1F5F9;
+}
+:root[data-theme="dark"] .kpi-cell .k-val.ok { color: #34D399; }
+:root[data-theme="dark"] .kpi-cell .k-val.sky { color: #38BDF8; }
+:root[data-theme="dark"] .kpi-cell .k-val.danger { color: #F87171; }
+:root[data-theme="dark"] .kpi-cell .k-val.gold { color: #FBBF24; }
+:root[data-theme="dark"] .kpi-action {
+  background: linear-gradient(135deg, rgba(220, 38, 38, 0.18) 0%, rgba(185, 28, 28, 0.14) 100%);
+  border-color: rgba(248, 113, 113, 0.35);
+}
+:root[data-theme="dark"] .kpi-action:hover {
+  background: rgba(220, 38, 38, 0.28);
+}
+:root[data-theme="dark"] .kpi-action .k-label {
+  color: #FCA5A5;
+}
+:root[data-theme="dark"] .kpi-action.all-covered {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.18) 0%, rgba(5, 150, 105, 0.12) 100%);
+  border-color: rgba(52, 211, 153, 0.35);
+}
+:root[data-theme="dark"] .slot-inter {
+  color: #7DD3FC;
 }
 :root[data-theme="dark"] .timetable th,
 :root[data-theme="dark"] .timetable td {

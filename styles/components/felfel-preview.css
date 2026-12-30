@@ -1,0 +1,22 @@
+/* ============================================================
+   ShareEdu — Felfel Arabic Font Preview (Arabic characters ONLY)
+   Preview page: student-worksheets.html
+   Note: Commercial font — verify license before production use.
+   ============================================================ */
+@font-face {
+  font-family: 'FelfelArabic';
+  src: url('../../fonts/felfel.otf') format('opentype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  /* Restrict strictly to Arabic Unicode blocks */
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+
+body,
+button,
+input,
+select,
+textarea {
+  font-family: 'FelfelArabic', 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif !important;
+}

@@ -7,24 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230284C7' stroke-width='2.2'%3E%3Cpath d='M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700&family=Almarai:wght@400;700&family=Baloo+Bhaijaan+2:wght@400;500;600;700&family=Cairo:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <style>
-    .font-lab-bar {
-      position: fixed; bottom: 16px; left: 16px; z-index: 999;
-      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
-      max-width: calc(100vw - 32px); padding: 8px 10px; border-radius: 14px;
-      background: rgba(11, 37, 58, 0.94); border: 1px solid rgba(56, 189, 248, 0.35);
-      box-shadow: 0 12px 30px rgba(0,0,0,0.28); backdrop-filter: blur(8px);
-      font-family: 'IBM Plex Sans Arabic', sans-serif;
-    }
-    .font-lab-btn {
-      border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.06);
-      color: #E2E8F0; font-size: 12px; font-weight: 600; padding: 5px 10px;
-      border-radius: 8px; cursor: pointer; white-space: nowrap;
-    }
-    .font-lab-btn:hover { background: rgba(56,189,248,0.2); border-color: #38BDF8; }
-    .font-lab-btn.active { background: #38BDF8; color: #082F49; border-color: #38BDF8; }
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles/tokens.css" />
   <link rel="stylesheet" href="styles/layout.css" />
   <link rel="stylesheet" href="styles/components/sidebar-topbar.css" />
@@ -162,28 +145,5 @@
   <script src="scripts/core.js"></script>
   <script src="scripts/student-tasks-data.js"></script>
   <script src="scripts/student-tasks-app.js"></script>
-  <div class="font-lab-bar" id="fontLabBar" aria-label="تجربة الخطوط">
-    <button type="button" class="font-lab-btn active" data-font="'IBM Plex Sans Arabic', sans-serif">IBM Plex</button>
-    <button type="button" class="font-lab-btn" data-font="'Readex Pro', sans-serif">Readex Pro</button>
-    <button type="button" class="font-lab-btn" data-font="'Alexandria', sans-serif">Alexandria</button>
-    <button type="button" class="font-lab-btn" data-font="'Vazirmatn', sans-serif">Vazirmatn</button>
-    <button type="button" class="font-lab-btn" data-font="'Cairo', sans-serif">Cairo</button>
-    <button type="button" class="font-lab-btn" data-font="'Almarai', sans-serif">Almarai</button>
-    <button type="button" class="font-lab-btn" data-font="'Baloo Bhaijaan 2', sans-serif">Baloo Bhaijaan 2</button>
-  </div>
-  <script>
-    (function () {
-      const bar = document.getElementById('fontLabBar');
-      if (!bar) return;
-      const styleEl = document.createElement('style');
-      document.head.appendChild(styleEl);
-      bar.addEventListener('click', (e) => {
-        const btn = e.target.closest('[data-font]');
-        if (!btn) return;
-        bar.querySelectorAll('.font-lab-btn').forEach(b => b.classList.toggle('active', b === btn));
-        styleEl.textContent = `body, button:not(.font-lab-btn), input, select, textarea { font-family: ${btn.dataset.font} !important; }`;
-      });
-    })();
-  </script>
 </body>
 </html>

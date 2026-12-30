@@ -1,0 +1,193 @@
+/* ============================================================
+   ShareEdu — Student Tasks Subpage (Worksheets, Activities, HW, Exams)
+   Reuses teacher-entries.css layout primitives + full Dark Mode support
+   ============================================================ */
+
+.st-header-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: var(--shadow-xs);
+}
+.st-header-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.st-title-wrap h1 {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0 0 4px;
+}
+.st-title-wrap p {
+  font-size: 13px;
+  color: var(--ink-3);
+  margin: 0;
+}
+
+.st-kpi-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.st-kpi {
+  background: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.st-kpi span { font-size: 12px; color: var(--ink-3); font-weight: 600; }
+.st-kpi strong { font-size: 19px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.st-kpi.sky strong { color: var(--sky-600); }
+.st-kpi.teal strong { color: var(--teal-600); }
+.st-kpi.gold strong { color: var(--gold-600); }
+.st-kpi.violet strong { color: var(--violet-600); }
+
+.st-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 10px;
+}
+.st-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.st-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.st-search {
+  min-width: 200px;
+  flex: 0 1 220px;
+}
+.st-search input { height: 36px; font-size: 13px; }
+
+/* Question Report Rows (ExamPrepRep1_1.asp & ExamQAP1Tech.asp) */
+.st-q-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.st-q-card {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 13px 15px;
+  background: var(--muted);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.st-q-card.correct { border-right: 4px solid var(--emerald-600); }
+.st-q-card.wrong { border-right: 4px solid var(--crimson-600); }
+.st-q-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.st-q-head strong {
+  font-size: 13.5px;
+  color: var(--ink);
+  line-height: 1.5;
+}
+.st-q-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.st-q-answers {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12.5px;
+}
+.st-ans-wrong { color: var(--crimson-600); font-weight: 600; }
+.st-ans-right { color: var(--emerald-600); font-weight: 600; }
+
+.st-options-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.st-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--ink-2);
+}
+.st-option.is-correct {
+  border-color: rgba(16, 185, 129, 0.5);
+  background: var(--emerald-soft);
+  color: var(--emerald-600);
+  font-weight: 700;
+}
+.st-option.is-wrong {
+  border-color: rgba(220, 38, 38, 0.45);
+  background: var(--crimson-soft);
+  color: var(--crimson-600);
+  font-weight: 600;
+}
+
+/* Measurement Exams View */
+.st-measure-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-xs);
+}
+.st-measure-head {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.st-measure-head strong { font-size: 15px; color: var(--ink); }
+.st-measure-body { padding: 16px 18px; }
+
+/* Dark Mode Specific Tweaks for Student Tasks */
+:root[data-theme="dark"] .st-kpi.sky strong { color: #38BDF8; }
+:root[data-theme="dark"] .st-kpi.teal strong { color: #2DD4BF; }
+:root[data-theme="dark"] .st-kpi.gold strong { color: #FBBF24; }
+:root[data-theme="dark"] .st-kpi.violet strong { color: #A78BFA; }
+:root[data-theme="dark"] .st-ans-wrong { color: #FCA5A5; }
+:root[data-theme="dark"] .st-ans-right { color: #6EE7B7; }
+:root[data-theme="dark"] .st-option.is-correct { color: #6EE7B7; }
+:root[data-theme="dark"] .st-option.is-wrong { color: #FCA5A5; }
+
+@media (max-width: 900px) {
+  .st-kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .st-kpi-row { grid-template-columns: 1fr; }
+  .st-search { min-width: 100%; flex: 1 1 100%; }
+}

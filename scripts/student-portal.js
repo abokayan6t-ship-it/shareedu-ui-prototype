@@ -400,6 +400,10 @@
       el.addEventListener('click', (e) => {
         if (e.target.closest('.inline-switch') || e.target.closest('[data-direct-join]')) return;
         const key = el.getAttribute('data-student-tool');
+        if (key === 'homework' || key === 'worksheets' || key === 'exams') {
+          window.location.href = `student-tasks.html?tab=${key}`;
+          return;
+        }
         openStudentTool(key);
       });
     });

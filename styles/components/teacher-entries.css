@@ -4,6 +4,10 @@
    zero nested backdrop-filter, fast at high user scale.
    ============================================================ */
 
+.te-main [hidden] {
+  display: none !important;
+}
+
 .te-main {
   display: flex;
   flex-direction: column;

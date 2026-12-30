@@ -16,9 +16,9 @@
   const STORAGE_KEY = 'shareedu_te_state_v1';
   const PAGE_SIZE = 10;
   const PRIORITY_ORDER = [
-    'prep', 'worksheets', 'weekly', 'exams', 'hw',
-    'finals', 'curriculum', 'followup', 'activities', 'general',
-    'projects', 'assessments', 'library', 'portfolio', 'cv'
+    'prep', 'worksheets', 'weekly', 'hw', 'exams',
+    'curriculum', 'finals', 'followup', 'projects', 'activities',
+    'general', 'assessments', 'library', 'portfolio', 'cv'
   ];
   const PRIORITY_RANK = Object.fromEntries(PRIORITY_ORDER.map((id, i) => [id, i]));
 
@@ -194,18 +194,10 @@
       if (e.status === 'pending') bucket.pending += 1;
     });
 
-    // Priority+: pending tabs first, then tabs with entries, then default order
-    const ordered = [...DATA.ENTRY_TABS].sort((a, b) => {
-      const ca = counts[a.id];
-      const cb = counts[b.id];
-      const pa = ca.pending > 0 ? 1 : 0;
-      const pb = cb.pending > 0 ? 1 : 0;
-      if (pa !== pb) return pb - pa;
-      const ha = ca.total > 0 ? 1 : 0;
-      const hb = cb.total > 0 ? 1 : 0;
-      if (ha !== hb) return hb - ha;
-      return (PRIORITY_RANK[a.id] ?? 99) - (PRIORITY_RANK[b.id] ?? 99);
-    });
+    // Keep exact predictable Priority+ order (never reshuffle by count/pending)
+    const ordered = [...DATA.ENTRY_TABS].sort((a, b) =>
+      (PRIORITY_RANK[a.id] ?? 99) - (PRIORITY_RANK[b.id] ?? 99)
+    );
 
     // Render all tabs once to measure their real widths against available space
     els.primaryTabs.innerHTML = ordered.map(t => getTabButtonHtml(t, counts[t.id].total, counts[t.id].pending)).join('');

@@ -12,6 +12,11 @@
   display: flex;
   flex-direction: column;
   gap: 18px;
+  min-height: calc(100vh - 96px);
+}
+
+.te-main > .workspace-footer {
+  margin-top: auto;
 }
 
 .te-breadcrumb {

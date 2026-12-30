@@ -193,7 +193,11 @@
                   <div class="reveal-item"><strong>الحصة 5 — الحاسب (معلم غائب)</strong><span class="reveal-sub">عاجل</span></div>
                 </div>
                 <div class="reveal-foot">
-                  <span class="reveal-next">اضغط لفتح مصفوفة جدول الحصص والبدلاء</span>
+                  <span class="reveal-next">عرض الجدول:</span>
+                  <div class="inline-switch" data-switch="schedule">
+                    <button class="inline-switch-btn active" type="button" data-sched="day">اليوم</button>
+                    <button class="inline-switch-btn" type="button" data-sched="week">الأسبوع</button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -244,7 +248,10 @@
                   <div class="card-reveal-layer" aria-hidden="true">
                     <div class="reveal-head">
                       <p class="reveal-title">آخر زيارتين صفيتين</p>
-                      <span class="reveal-tag">تقييم</span>
+                      <div class="inline-switch" data-switch="eval">
+                        <button class="inline-switch-btn active" type="button" data-eval="form">استمارة</button>
+                        <button class="inline-switch-btn" type="button" data-eval="results">النتائج</button>
+                      </div>
                     </div>
                     <div class="reveal-list">
                       <div class="reveal-item"><strong>عبدالعزيز صديق — زيارة صفية</strong><span class="reveal-sub">95% ممتاز</span></div>

@@ -182,31 +182,36 @@
       if (e.target.closest('.inline-switch') || e.target.closest('[data-supervisor-action]')) return;
       window.location.href = `schedule.html?view=${scheduleView}`;
     });
-    document.querySelectorAll('#scheduleSwitch .inline-switch-btn').forEach(btn => {
+    document.querySelectorAll('[data-sched]').forEach(btn => {
       btn.addEventListener('click', e => {
         e.stopPropagation();
-        document.querySelectorAll('#scheduleSwitch .inline-switch-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
         scheduleView = btn.dataset.sched;
+        document.querySelectorAll('[data-sched]').forEach(b => b.classList.toggle('active', b.dataset.sched === scheduleView));
         if (scheduleMeta) {
           scheduleMeta.textContent = scheduleView === 'day'
             ? 'فتح جدول حصص اليوم وإسناد البدلاء — اضغط للعرض'
             : 'فتح الجدول الأسبوعي الشامل — اضغط للعرض';
+        }
+        if (btn.closest('.card-reveal-layer')) {
+          window.location.href = `schedule.html?view=${scheduleView}`;
         }
       });
     });
   }
 
   const evalMeta = document.getElementById('evalMeta');
-  document.querySelectorAll('#evalSwitch .inline-switch-btn').forEach(btn => {
+  document.querySelectorAll('[data-eval]').forEach(btn => {
     btn.addEventListener('click', e => {
       e.stopPropagation();
-      document.querySelectorAll('#evalSwitch .inline-switch-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
+      const mode = btn.dataset.eval;
+      document.querySelectorAll('[data-eval]').forEach(b => b.classList.toggle('active', b.dataset.eval === mode));
       if (evalMeta) {
-        evalMeta.textContent = btn.dataset.eval === 'form'
+        evalMeta.textContent = mode === 'form'
           ? 'تعبئة استمارة زيارة صفية جديدة للمعلم'
           : 'تحليل ومقارنة نتائج التقييمات';
+      }
+      if (btn.closest('.card-reveal-layer')) {
+        openToolDrawer('eval');
       }
     });
   });

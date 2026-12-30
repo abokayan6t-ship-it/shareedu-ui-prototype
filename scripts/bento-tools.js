@@ -151,7 +151,7 @@
       e.stopPropagation();
       const action = btn.getAttribute('data-supervisor-action');
       if (action === 'preview-asim') {
-        window.location.href = 'teacher-entries.html?teacher=jawad&tab=prep';
+        window.location.href = 'teacher-entries.html?teacher=asim&tab=prep';
       } else if (action === 'assign-sub') {
         window.location.href = 'schedule.html?view=day';
       } else if (action === 'open-week') {

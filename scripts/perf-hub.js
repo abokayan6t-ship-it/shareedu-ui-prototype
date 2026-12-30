@@ -137,7 +137,7 @@
       const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
       const options = {
         chart: {
-          type: 'bar', height: 380, fontFamily: 'IBM Plex Sans Arabic, sans-serif',
+          type: 'bar', height: 380, fontFamily: 'Playpen Sans Arabic, sans-serif',
           toolbar: { show: false },
           animations: { enabled: !reducedMotion, easing: 'easeinout', speed: 480, animateGradually: { enabled: true, delay: 40 } },
           events: {

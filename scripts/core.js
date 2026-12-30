@@ -111,7 +111,47 @@
     }
   }
 
+  const THEME_KEY = 'shareedu_theme';
+
+  function getTheme() {
+    try { return localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light'; }
+    catch { return 'light'; }
+  }
+
+  function applyTheme(theme) {
+    const next = theme === 'dark' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', next);
+    try { localStorage.setItem(THEME_KEY, next); } catch { /* ignore */ }
+    document.querySelectorAll('.theme-toggle-btn').forEach((btn) => {
+      const isDark = next === 'dark';
+      btn.setAttribute('aria-pressed', String(isDark));
+      btn.setAttribute('title', isDark ? 'التبديل للوضع الفاتح' : 'التبديل للوضع الداكن');
+      btn.setAttribute('aria-label', isDark ? 'التبديل للوضع الفاتح' : 'التبديل للوضع الداكن');
+    });
+    window.dispatchEvent(new CustomEvent('shareedu:themechange', { detail: { theme: next } }));
+    return next;
+  }
+
+  function toggleTheme() {
+    return applyTheme(getTheme() === 'dark' ? 'light' : 'dark');
+  }
+
+  function injectThemeToggle() {
+    const topbarEnd = document.querySelector('.topbar-end');
+    if (!topbarEnd || topbarEnd.querySelector('.theme-toggle-btn')) return;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'theme-toggle-btn';
+    btn.innerHTML =
+      '<span class="icon-moon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span>' +
+      '<span class="icon-sun" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></span>';
+    btn.addEventListener('click', toggleTheme);
+    topbarEnd.insertBefore(btn, topbarEnd.firstChild);
+    applyTheme(getTheme());
+  }
+
   function initSidebarAndTopbar() {
+    injectThemeToggle();
     const sidebar = document.getElementById('sidebar');
     const sidebarBackdrop = document.getElementById('sidebarBackdrop');
     const sidebarToggle = document.getElementById('sidebarToggle');
@@ -190,7 +230,10 @@
     bindSpotlight,
     openDrawerShell,
     closeDrawer,
-    initSidebarAndTopbar
+    initSidebarAndTopbar,
+    getTheme,
+    applyTheme,
+    toggleTheme
   };
   window.showToast = showToast;
   window.closeDrawer = closeDrawer;

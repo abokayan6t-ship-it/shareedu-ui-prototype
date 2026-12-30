@@ -134,6 +134,7 @@
         colors = ['#0D9488'];
       }
 
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
       const options = {
         chart: {
           type: 'bar', height: 380, fontFamily: 'IBM Plex Sans Arabic, sans-serif',
@@ -160,25 +161,37 @@
         stroke: { show: true, width: 2, colors: ['transparent'] },
         xaxis: {
           min: 0, max: 100, tickAmount: 4, categories,
-          labels: { style: { colors: '#475569', fontSize: '12px' }, formatter: v => v + '%' },
+          labels: { style: { colors: isDark ? '#94A3B8' : '#475569', fontSize: '12px' }, formatter: v => v + '%' },
           axisBorder: { show: false }, axisTicks: { show: false }
         },
         yaxis: {
-          labels: { style: { colors: '#0F172A', fontSize: '12.5px', fontWeight: 600 }, maxWidth: 120 }
+          labels: { style: { colors: isDark ? '#E2E8F0' : '#0F172A', fontSize: '12.5px', fontWeight: 600 }, maxWidth: 120 }
         },
-        grid: { borderColor: '#E2E8F0', strokeDashArray: 4, xaxis: { lines: { show: true } }, yaxis: { lines: { show: false } } },
-        tooltip: { y: { formatter: val => val + '%' } },
-        legend: { position: 'bottom', fontSize: '13px', fontWeight: 600, markers: { radius: 4 } }
+        grid: { borderColor: isDark ? '#1F344C' : '#E2E8F0', strokeDashArray: 4, xaxis: { lines: { show: true } }, yaxis: { lines: { show: false } } },
+        tooltip: { theme: isDark ? 'dark' : 'light', y: { formatter: val => val + '%' } },
+        legend: { position: 'bottom', fontSize: '13px', fontWeight: 600, labels: { colors: isDark ? '#CBD5E1' : '#334155' }, markers: { radius: 4 } }
       };
 
       if (apexChart) {
-        apexChart.updateOptions({ colors, xaxis: { categories }, plotOptions: options.plotOptions });
+        apexChart.updateOptions({
+          colors,
+          xaxis: { categories, labels: options.xaxis.labels },
+          yaxis: options.yaxis,
+          grid: options.grid,
+          tooltip: options.tooltip,
+          legend: options.legend,
+          plotOptions: options.plotOptions
+        });
         apexChart.updateSeries(series);
       } else {
         apexChart = new ApexCharts(document.querySelector('#apexPerfChart'), options);
         apexChart.render();
       }
     }
+
+  window.addEventListener('shareedu:themechange', () => {
+    if (apexChart) renderApexChart();
+  });
 
 
 
